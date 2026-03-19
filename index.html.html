@@ -1,0 +1,1637 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Control de Herramientas</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0f1117;--bg2:#181c27;--bg3:#1e2333;--card:#232840;--border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);--text:#f0f2f8;--text2:#8b91a8;--text3:#5a6075;--accent:#4f7fff;--accent2:#3560e8;--green:#2ec98e;--green-bg:rgba(46,201,142,0.12);--amber:#f59e0b;--amber-bg:rgba(245,158,11,0.12);--red:#ef4444;--red-bg:rgba(239,68,68,0.12);--blue-bg:rgba(79,127,255,0.12);--radius:14px;--radius-sm:8px;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+.screen{display:none;min-height:100vh;flex-direction:column;}
+.screen.active{display:flex;}
+/* ── LOGIN ── */
+.login-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;}
+.login-logo{font-size:36px;font-weight:700;letter-spacing:-1px;margin-bottom:6px;}
+.login-logo span{color:var(--accent);}
+.login-sub{font-size:13px;color:var(--text2);margin-bottom:36px;text-align:center;}
+.login-card{background:var(--card);border:1px solid var(--border2);border-radius:var(--radius);padding:24px 20px;width:100%;max-width:360px;}
+.login-card h3{font-size:17px;font-weight:600;margin-bottom:18px;}
+.login-role-tabs{display:flex;gap:6px;margin-bottom:20px;}
+.login-role-tabs .role-tab{flex:1;min-height:44px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:14px;font-weight:500;cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.login-role-tabs .role-tab.active{background:var(--accent);color:#fff;border-color:transparent;}
+.role-tab{flex:1;height:36px;border-radius:var(--radius-sm);border:1px solid var(--border2);background:transparent;color:var(--text2);font-size:13px;font-weight:500;cursor:pointer;transition:all 0.15s;font-family:'DM Sans',sans-serif;}
+.role-tab.active{background:var(--accent);color:#fff;border-color:transparent;}
+.login-err{background:var(--red-bg);border:1px solid rgba(239,68,68,0.3);border-radius:var(--radius-sm);padding:10px 13px;font-size:13px;color:var(--red);margin-bottom:14px;display:none;}
+.login-footer{font-size:11px;color:var(--text3);text-align:center;margin-top:16px;line-height:1.6;}
+/* ── TOP BAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 10px;}
+.topbar .logo{font-size:18px;font-weight:600;letter-spacing:-0.4px;}
+.topbar .logo span{color:var(--accent);}
+.topbar .back-btn{width:36px;height:36px;border-radius:10px;border:1px solid var(--border2);background:var(--bg3);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;}
+.topbar .time-badge{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);background:var(--bg3);padding:5px 10px;border-radius:99px;border:1px solid var(--border);}
+.user-pill{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border2);border-radius:99px;padding:5px 10px;cursor:pointer;}
+.user-pill .up-name{font-size:11px;font-weight:600;color:var(--text);}
+.user-pill .up-role{font-size:10px;color:var(--accent);}
+.admin-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);}
+/* ── HOME ── */
+.home-header{padding:20px 18px 4px;}
+.home-header h2{font-size:22px;font-weight:600;letter-spacing:-0.5px;}
+.home-header p{font-size:13px;color:var(--text2);margin-top:3px;}
+.home-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 18px;}
+.stat-pill{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 6px;text-align:center;}
+.stat-pill .n{font-size:20px;font-weight:600;}
+.stat-pill .l{font-size:9px;color:var(--text2);margin-top:2px;text-transform:uppercase;letter-spacing:0.04em;}
+.stat-pill.g .n{color:var(--green);}.stat-pill.a .n{color:var(--amber);}.stat-pill.b .n{color:var(--accent);}.stat-pill.r .n{color:var(--red);}
+/* alerts */
+.alert-banner{margin:0 18px 4px;border-radius:var(--radius-sm);padding:10px 14px;display:flex;align-items:flex-start;gap:10px;cursor:pointer;}
+.alert-banner.warn{background:var(--amber-bg);border:1px solid rgba(245,158,11,0.3);}
+.alert-banner.crit{background:var(--red-bg);border:1px solid rgba(239,68,68,0.3);}
+.alert-banner .ab-icon{font-size:16px;flex-shrink:0;margin-top:1px;}
+.alert-banner .ab-text{font-size:12px;line-height:1.5;}
+.alert-banner .ab-title{font-weight:600;font-size:13px;}
+/* action grid */
+.action-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:10px 18px;}
+.action-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 16px;cursor:pointer;position:relative;overflow:hidden;transition:transform 0.12s,border-color 0.12s;}
+.action-card:active{transform:scale(0.97);}
+.action-card.full{grid-column:1/-1;}
+.action-card .ac-icon{font-size:26px;margin-bottom:10px;}
+.action-card .ac-title{font-size:15px;font-weight:600;}
+.action-card .ac-desc{font-size:12px;color:var(--text2);margin-top:3px;line-height:1.4;}
+.action-card.green{border-color:rgba(46,201,142,0.25);}.action-card.green .ac-title{color:var(--green);}
+.action-card.amber{border-color:rgba(245,158,11,0.25);}.action-card.amber .ac-title{color:var(--amber);}
+.action-card.blue{border-color:rgba(79,127,255,0.25);}.action-card.blue .ac-title{color:var(--accent);}
+.action-card.red{border-color:rgba(239,68,68,0.25);}.action-card.red .ac-title{color:var(--red);}
+.action-card .glow{position:absolute;top:-30px;right:-30px;width:80px;height:80px;border-radius:50%;opacity:0.08;}
+.action-card.green .glow{background:var(--green);}.action-card.amber .glow{background:var(--amber);}
+.action-card.blue .glow{background:var(--accent);}.action-card.red .glow{background:var(--red);}
+.admin-only-badge{position:absolute;top:10px;right:10px;background:var(--blue-bg);color:var(--accent);border:1px solid rgba(79,127,255,0.3);font-size:9px;font-weight:700;padding:2px 7px;border-radius:99px;text-transform:uppercase;letter-spacing:0.05em;}
+.locked-overlay{position:absolute;inset:0;background:rgba(15,17,23,0.7);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;cursor:not-allowed;}
+.locked-overlay span{font-size:22px;}
+/* forms */
+.form-body{flex:1;overflow-y:auto;padding:8px 18px 100px;}
+.form-section{margin-bottom:20px;}
+.form-section-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;padding-left:2px;}
+.field{margin-bottom:12px;}
+.field label{font-size:12px;color:var(--text2);display:block;margin-bottom:5px;font-weight:500;}
+.field input,.field select,.field textarea{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;padding:11px 13px;outline:none;transition:border-color 0.15s;-webkit-appearance:none;appearance:none;}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent);}
+.field textarea{resize:vertical;min-height:72px;line-height:1.5;}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%238b91a8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.readonly-field{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px;font-size:14px;color:var(--text2);font-family:'DM Mono',monospace;}
+/* qr */
+.qr-zone{background:var(--bg3);border:2px dashed var(--border2);border-radius:var(--radius);padding:24px;text-align:center;margin-bottom:14px;cursor:pointer;transition:border-color 0.15s;}
+.qr-zone:hover,.qr-zone.scanning{border-color:var(--accent);}
+.qr-zone .qr-icon{font-size:40px;margin-bottom:10px;}
+.qr-zone p{font-size:13px;color:var(--text2);}
+.qr-zone .qr-hint{font-size:11px;color:var(--text3);margin-top:4px;}
+.qr-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px;}
+.qr-item{background:var(--bg3);border:1px solid var(--green);border-radius:var(--radius-sm);padding:11px 13px;display:flex;align-items:center;justify-content:space-between;}
+.qr-item .qr-data{font-family:'DM Mono',monospace;font-size:12px;color:var(--green);}
+.qr-item .qr-name{font-size:12px;color:var(--text2);}
+.qr-item .remove-qr{width:26px;height:26px;border-radius:6px;background:var(--red-bg);border:none;color:var(--red);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.qr-manual{display:flex;gap:8px;margin-bottom:14px;}
+/* buttons */
+.btn{height:44px;padding:0 20px;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:opacity 0.12s,transform 0.1s;display:inline-flex;align-items:center;justify-content:center;gap:8px;}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:var(--accent);color:#fff;width:100%;}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border2);}
+.btn-green{background:var(--green);color:#0a1a12;width:100%;}
+.btn-amber{background:var(--amber);color:#1a1000;width:100%;}
+.btn-red{background:var(--red);color:#fff;width:100%;}
+.btn-sm{height:34px;font-size:12px;padding:0 14px;}
+.footer-btn{position:sticky;bottom:0;padding:16px 18px;background:linear-gradient(to top,var(--bg) 70%,transparent);}
+/* inv */
+.inv-topbar{padding:10px 18px;display:flex;gap:8px;align-items:center;}
+.inv-topbar input{flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:14px;padding:9px 13px;font-family:'DM Sans',sans-serif;outline:none;}
+.tool-list{padding:0 18px 80px;display:flex;flex-direction:column;gap:10px;}
+.tool-card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;cursor:pointer;transition:border-color 0.12s;}
+.tool-card:active{border-color:var(--accent);}
+.tool-card.warn-card{border-color:rgba(245,158,11,0.4);}.tool-card.crit-card{border-color:rgba(239,68,68,0.4);}
+.tool-card.baja-card{border-color:rgba(239,68,68,0.3);opacity:0.7;}
+.tool-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;}
+.tool-card-title{font-size:15px;font-weight:600;}
+.tool-card-hv{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);margin-top:2px;}
+.tool-card-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.chip{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:500;}
+.chip-green{background:var(--green-bg);color:var(--green);}.chip-amber{background:var(--amber-bg);color:var(--amber);}
+.chip-blue{background:var(--blue-bg);color:var(--accent);}.chip-red{background:var(--red-bg);color:var(--red);}
+.chip-gray{background:var(--bg3);color:var(--text2);}
+/* detail */
+.detail-body{flex:1;overflow-y:auto;padding:10px 18px 100px;}
+.detail-section{margin-bottom:20px;}
+.detail-section-title{font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;padding-left:2px;border-bottom:1px solid var(--border);padding-bottom:6px;}
+.detail-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);gap:10px;}
+.detail-row:last-child{border-bottom:none;}
+.detail-label{font-size:12px;color:var(--text2);flex-shrink:0;}
+.detail-value{font-size:13px;font-weight:500;text-align:right;}
+.detail-value.mono{font-family:'DM Mono',monospace;color:var(--accent);}
+.mtto-card{background:var(--bg3);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;border:1px solid var(--border);}
+.mtto-card-head{display:flex;justify-content:space-between;margin-bottom:8px;}
+.mtto-card-title{font-size:13px;font-weight:600;}
+.no-mtto{text-align:center;padding:20px;color:var(--text3);font-size:13px;}
+/* baja banner */
+.baja-banner{background:var(--red-bg);border:1px solid rgba(239,68,68,0.35);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px;}
+.baja-banner-title{font-size:13px;font-weight:700;color:var(--red);margin-bottom:4px;}
+.baja-banner-row{font-size:12px;color:var(--text2);margin-top:3px;}
+.baja-banner-row b{color:var(--text);}
+/* qr generated */
+.qr-generated{background:#ffffff;border:2px solid #e0e0e0;border-radius:var(--radius);padding:20px;text-align:center;margin-bottom:14px;}
+.qr-generated canvas{border-radius:4px;max-width:200px;background:#ffffff;display:block;margin:0 auto;}
+.qr-generated .qr-label{color:#1a1a2e !important;}
+.qr-generated .qr-sublabel{color:#555 !important;}
+.qr-generated .qr-hint-note{color:#777 !important;}
+.qr-download-btn{margin-top:12px;background:#f5f5f5;border:1px solid #ccc;color:#1a1a2e;border-radius:var(--radius-sm);padding:8px 18px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+.qr-generated .qr-label{font-family:'DM Mono',monospace;font-size:13px;color:var(--accent);margin-top:10px;font-weight:600;}
+.qr-generated .qr-sublabel{font-size:11px;color:var(--text2);margin-top:4px;}
+.qr-hint-note{font-size:11px;color:var(--text3);margin-top:8px;line-height:1.5;}
+.qr-download-btn{margin-top:12px;background:var(--bg2);border:1px solid var(--border2);color:var(--text);border-radius:var(--radius-sm);padding:8px 18px;font-size:12px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+/* alert modal */
+.alert-modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;align-items:flex-end;justify-content:center;}
+.alert-modal-bg.open{display:flex;}
+.alert-modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius) var(--radius) 0 0;width:100%;max-width:480px;padding:20px 18px 32px;max-height:75vh;overflow-y:auto;}
+.alert-modal h3{font-size:16px;font-weight:600;margin-bottom:4px;}
+.alert-modal .am-sub{font-size:12px;color:var(--text2);margin-bottom:16px;}
+.alert-item{background:var(--card);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;border-left:3px solid var(--amber);}
+.alert-item.crit{border-left-color:var(--red);}
+.alert-item .ai-hv{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);}
+.alert-item .ai-name{font-size:13px;font-weight:600;margin:2px 0;}
+.alert-item .ai-info{font-size:12px;color:var(--text2);}
+/* confirm modal */
+.confirm-modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:300;align-items:center;justify-content:center;padding:20px;}
+.confirm-modal-bg.open{display:flex;}
+.confirm-modal{background:var(--bg2);border:1px solid var(--border2);border-radius:var(--radius);width:100%;max-width:360px;padding:22px 20px;}
+.confirm-modal h3{font-size:16px;font-weight:600;margin-bottom:8px;}
+.confirm-modal p{font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:18px;}
+.confirm-btns{display:flex;gap:10px;}
+.confirm-btns .btn{flex:1;height:40px;font-size:13px;}
+/* hist */
+.hist-list{padding:0 18px 80px;display:flex;flex-direction:column;gap:10px;}
+.hist-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:13px;}
+.hist-item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.hist-time{font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);}
+.hist-tools{font-size:12px;color:var(--text2);margin-top:4px;}
+.hist-tools span{color:var(--text);}
+.hist-project{font-size:11px;color:var(--accent);margin-top:3px;}
+/* scanner */
+.qr-scanner-wrap{display:none;position:fixed;inset:0;background:#000;z-index:150;flex-direction:column;align-items:center;justify-content:center;}
+.qr-scanner-wrap.open{display:flex;}
+.qr-scanner-wrap video{width:100%;max-width:400px;border-radius:var(--radius);}
+.qr-scanner-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.qr-frame{width:220px;height:220px;position:relative;}
+.qr-frame::before{content:'';position:absolute;inset:0;border:2px solid var(--accent);border-radius:12px;opacity:0.6;}
+.qr-scan-line{position:absolute;left:0;right:0;height:2px;background:var(--accent);animation:scanline 2s linear infinite;box-shadow:0 0 8px var(--accent);}
+@keyframes scanline{0%{top:10px}100%{top:calc(100% - 10px)}}
+.qr-corner-el{position:absolute;width:24px;height:24px;border-color:var(--accent);border-style:solid;}
+.qr-corner-el.tl{top:0;left:0;border-width:3px 0 0 3px;border-radius:4px 0 0 0;}
+.qr-corner-el.tr{top:0;right:0;border-width:3px 3px 0 0;border-radius:0 4px 0 0;}
+.qr-corner-el.bl{bottom:0;left:0;border-width:0 0 3px 3px;border-radius:0 0 0 4px;}
+.qr-corner-el.br{bottom:0;right:0;border-width:0 3px 3px 0;border-radius:0 0 4px 0;}
+.qr-scanner-bottom{position:absolute;bottom:0;left:0;right:0;padding:20px 18px 36px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(transparent,rgba(0,0,0,0.9));}
+.qr-scanner-status{font-size:13px;color:var(--text2);text-align:center;}
+.stepper{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 18px 0;}
+.step-dot{width:8px;height:8px;border-radius:50%;background:var(--bg3);border:1px solid var(--border2);transition:all 0.2s;}
+.step-dot.active{background:var(--accent);border-color:var(--accent);width:24px;border-radius:4px;}
+.step-dot.done{background:var(--green);border-color:var(--green);}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--card);border:1px solid var(--border2);border-radius:99px;padding:10px 20px;font-size:13px;font-weight:500;white-space:nowrap;opacity:0;transition:opacity 0.2s,transform 0.2s;z-index:999;pointer-events:none;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:transparent;}::-webkit-scrollbar-thumb{background:var(--bg3);border-radius:4px;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.screen.active{animation:fadeUp 0.2s ease;}
+
+/* ── GESTIÓN USUARIOS ── */
+.user-mgmt-list{display:flex;flex-direction:column;gap:10px;padding:0 18px 20px;}
+.user-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;align-items:center;justify-content:space-between;}
+.user-item-info .ui-name{font-size:14px;font-weight:600;}
+.user-item-info .ui-user{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);margin-top:2px;}
+.user-item-info .ui-cargo{font-size:11px;color:var(--text2);margin-top:1px;}
+.delete-user-btn{width:32px;height:32px;border-radius:var(--radius-sm);background:var(--red-bg);border:1px solid rgba(239,68,68,0.3);color:var(--red);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.no-users{text-align:center;padding:32px 18px;color:var(--text3);font-size:13px;}
+/* ── PIN PAD ── */
+.pin-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px 18px;}
+.pin-dots{display:flex;gap:14px;margin:8px 0;}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border2);background:transparent;transition:all 0.15s;}
+.pin-dot.filled{background:var(--accent);border-color:var(--accent);}
+.pin-dot.error{background:var(--red);border-color:var(--red);}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:280px;}
+.pin-key{height:64px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border2);color:var(--text);font-size:22px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.1s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.pin-key:active{background:var(--accent);color:#fff;transform:scale(0.95);}
+.pin-key.del{font-size:16px;color:var(--text2);}
+.pin-key.empty{background:transparent;border-color:transparent;pointer-events:none;}
+.login-name-section{width:100%;max-width:340px;}
+.login-name-section .field{margin-bottom:10px;}
+.login-name-section input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;padding:13px 14px;outline:none;-webkit-appearance:none;appearance:none;}
+.login-name-section input:focus{border-color:var(--accent);}
+</style>
+</head>
+<body>
+
+<!-- ═══ LOGIN ═══ -->
+<div id="screen-login" class="screen active">
+  <div class="login-wrap">
+    <img src="data:image/png;base64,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" alt="Kamati" style="height:72px;width:auto;margin-bottom:4px;">
+    <div class="login-sub" style="font-size:12px;color:var(--text2);margin-bottom:28px;text-align:center;">Control de inventario y mantenimiento</div>
+
+    <!-- Panel selección de tipo -->
+    <div id="login-panel-select" style="width:100%;max-width:340px;">
+      <div style="font-size:16px;font-weight:600;margin-bottom:16px;text-align:center;">¿Cómo deseas ingresar?</div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button type="button" id="btn-login-admin" style="height:52px;border-radius:var(--radius-sm);border:1px solid rgba(79,127,255,0.4);background:var(--blue-bg);color:var(--accent);font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;touch-action:manipulation;">🔑 Administrador</button>
+        <button type="button" id="btn-login-operario" style="height:52px;border-radius:var(--radius-sm);border:1px solid rgba(46,201,142,0.4);background:var(--green-bg);color:var(--green);font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;touch-action:manipulation;">👤 Operario</button>
+      </div>
+    </div>
+
+    <!-- Panel Admin: usuario + contraseña -->
+    <div id="login-panel-admin" style="display:none;width:100%;max-width:340px;">
+      <div style="font-size:15px;font-weight:600;margin-bottom:16px;text-align:center;color:var(--accent);">🔑 Acceso Administrador</div>
+      <div id="login-err-admin" style="display:none;background:var(--red-bg);border:1px solid rgba(239,68,68,0.3);border-radius:var(--radius-sm);padding:10px 13px;font-size:13px;color:var(--red);margin-bottom:14px;">Usuario o contraseña incorrectos</div>
+      <div class="login-name-section">
+        <div class="field"><input type="text" id="admin-user-input" placeholder="Usuario" autocomplete="username"></div>
+        <div class="field"><input type="password" id="admin-pass-input" placeholder="Contraseña" autocomplete="current-password"></div>
+      </div>
+      <button type="button" id="btn-confirm-login-admin" class="btn btn-primary" onclick="doLoginAdmin()" style="touch-action:manipulation;">Ingresar</button>
+      <button type="button" style="margin-top:10px;width:100%;height:40px;background:transparent;border:none;color:var(--text2);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="showLoginPanel('select')">← Volver</button>
+    </div>
+
+    <!-- Panel Operario: seleccionar usuario -->
+    <div id="login-panel-operario" style="display:none;width:100%;max-width:340px;">
+      <div style="font-size:15px;font-weight:600;margin-bottom:4px;text-align:center;color:var(--green);">👤 Selecciona tu usuario</div>
+      <div style="font-size:12px;color:var(--text2);text-align:center;margin-bottom:16px;">Usuarios registrados por el administrador</div>
+      <div id="operario-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px;max-height:240px;overflow-y:auto;"></div>
+      <div id="no-operarios" style="display:none;text-align:center;padding:20px;color:var(--text3);font-size:13px;">No hay usuarios registrados.<br>Contacta al administrador.</div>
+      <button type="button" style="margin-top:6px;width:100%;height:40px;background:transparent;border:none;color:var(--text2);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="showLoginPanel('select')">← Volver</button>
+    </div>
+
+    <!-- Panel PIN -->
+    <div id="login-panel-pin" style="display:none;width:100%;max-width:340px;">
+      <div class="pin-wrap">
+        <div style="text-align:center;">
+          <div style="font-size:16px;font-weight:600;" id="pin-user-label">Ingresa tu PIN</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px;" id="pin-user-sub">4 dígitos</div>
+        </div>
+        <div class="pin-dots">
+          <div class="pin-dot" id="pd0"></div>
+          <div class="pin-dot" id="pd1"></div>
+          <div class="pin-dot" id="pd2"></div>
+          <div class="pin-dot" id="pd3"></div>
+        </div>
+        <div id="pin-error" style="display:none;font-size:12px;color:var(--red);text-align:center;">PIN incorrecto. Intenta de nuevo.</div>
+        <div class="pin-grid">
+          <button type="button" class="pin-key" onclick="pinPress('1')">1</button>
+          <button type="button" class="pin-key" onclick="pinPress('2')">2</button>
+          <button type="button" class="pin-key" onclick="pinPress('3')">3</button>
+          <button type="button" class="pin-key" onclick="pinPress('4')">4</button>
+          <button type="button" class="pin-key" onclick="pinPress('5')">5</button>
+          <button type="button" class="pin-key" onclick="pinPress('6')">6</button>
+          <button type="button" class="pin-key" onclick="pinPress('7')">7</button>
+          <button type="button" class="pin-key" onclick="pinPress('8')">8</button>
+          <button type="button" class="pin-key" onclick="pinPress('9')">9</button>
+          <button type="button" class="pin-key empty"></button>
+          <button type="button" class="pin-key" onclick="pinPress('0')">0</button>
+          <button type="button" class="pin-key del" onclick="pinDel()">⌫</button>
+        </div>
+        <button type="button" style="width:100%;height:40px;background:transparent;border:none;color:var(--text2);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;" onclick="showLoginPanel('operario')">← Volver</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ HOME ═══ -->
+<div id="screen-home" class="screen">
+  <div class="topbar">
+    <img src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADb/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCACGAXkDASIAAhEBAxEB/8QAHQABAAMAAwEBAQAAAAAAAAAAAAYHCAQFCQIBA//EAE0QAAECBQICBgMLCQcCBwEAAAECAwAEBQYRByESMQgTQVFhcRQigRYXIzJCVmKCkZTSFRhDUlRVcpPRJDNjkpWhsTSiU2Rzo7LT4fD/xAAbAQEAAgMBAQAAAAAAAAAAAAAABAUDBgcCAf/EAD4RAAEDAgMECAUDAgMJAAAAAAEAAgMEEQUhMQYSQVETImFxgZGh0RSxweHwFRZSMnIjM4IHJCU0QmKS0vH/2gAMAwEAAhEDEQA/ANlwhCCJCEIIkIQgiRFr/wBQrOsNEoq662zTfTCoMBSVKK+HGdkgnAyN4lMecPSWv4aharVCpSkx1tJkv7FTeE+qWkH1nB2HjXxKz2jh7otsHw34+Ytdk0DP6LBPN0TbrZP5w+j/AM8Zf+Q7+GH5w+j/AM8Zf+Q7+GPOuEbN+1qX+TvT2UP45/Jein5w+j/zxl/5Dv4YfnD6P/PGX/kO/hjzrhD9rUv8nensnxz+S9MrG1YsG960ujWvX26jPIYVMKaQy4OFtJSkqJKQOakj2xN4z70H7ENu6bu3VPMBFQuBYcbyPWRKp2bH1jxL8lJjQUahiEMMNQ6OEkgZZ8+KsI3Oc0FyQhCIS9pCEIIkIQgiQhCCJCEIIkIQgiQhCCJCEIIkIQgiQhCCJCEIIkIQgiQhCCJCEIIkIQgiQhCCJCEIIkIQgiQhCCJCEIIqd6XGoBsfSqYYkX+rq9aUZGU4T6zaSklxz2J281Jjz3AAAA2Ai2OlTf6b+1XnHZKY62kUkGRkSlWUL4T8I4P4ldvaEpiqI6VglD8JSjeHWdmfoPBVFVJvvy0CQhCLhRkiU6S2e/fuolHtVkrSice/tDiBu2wkcTivD1QQD3kR9aX6e3PqNcKaPbckXOEgzM05kMSqf1lq/wCEjc9kbx0U0ftXSijqdl+CcrC2iJ2rTCAlak7EpT/4beQDw57MkkxS4ti8VFGWg3eRkOXaVKp6d0hB4Kx5CVlpGRYkpNlDMtLtpaabSMBCEjAA8ABEW1H1Et2xpIrqUx188tJLEiyQXXO4kfJT9I/7xWmq2vMvLdbSbHU3MvYKV1NQy2j/ANMH45+kfV7sxQAFXuKt4AnKrVJxfi466r/+9gjkNXigad2LM8/zVdUwLYqScCev6jNbaE9/8R692qtd7pE3cp5amqTSG2ySUoIWopHdnIz54ESzTrUPVa+JoCm0OksSCTh2ffacDKfBPreurwHtIiOW9pVblm0P3Xau1eVkZRpPGKeXPVzz4VlOS4o/qIHPtVFa6x9JaqVmUctvTmWVbVCQnqhNNgNzLqOzgCdmU+WVY7RyiwwbBcSxF28XEN/Py2vcsO0OL4DRgw0UDXu/lnYd2effp3rQesOvNq6aySqc7NNV+50NgGQlFBKUrwN3Vet1Q3zg5VjsPOM/q6XeoRUSmiUBIzsOBw4/7ozu4tbji3HFqW4tRUtajlSidySTzJ74/I6ZS7P0cDN17d48yuYyVkj3XGS0R+d1qH+5rf8A5bn4ofndah/ua3/5bn4ozvHY23QqzclYZo9ApkzUp974jEujiVjvPYlIyMqOAO0xIdhFA0XMYsvAqJTkCr3/ADutQ/3Nb/8ALc/FFo6Mala6amPomZa36BSaGCOsqk1LO8Ch/hJ4wXT5EJ7zHD0Q6LFMpBYreoymatPABSKUj1pVk/4h/Snw2T4KjTLDLUuyhhhpDTTaQlCEJCUpA5AAchGq4lWYey8dLECefDw5/LvU+FkpzeV+tBYbSHFBawAFKAwCe047I+oQjW1KSEIQRIQhBEhCEESEIQRIQhBEhCEESEIQRIQUQlJUogADJJ7IrDUPWu1rYL0nT1it1NG3Uy6/gkK7lubgeQyYxyzMiG882Uyiw+prpOjp2Fx7PqdB4qz4RTuhlZuu/axO3fcEwWaZKky9OkmBws9YfjrxzWUghIJzupWMYi4o+QyiZm+BkvWI0DqCc073AuGttAeV+NuPbkkIQjKoKQiOXJftk22/1Ffu2iUx/GeqmZ5ttf8AlJz/ALRzLcue27kZU9b1fpdWbQcKVJTSHgPPhJjIYnhu8Wm3NfLhdvCEIxr6kIQgiQhCCJFU9Ke/12DpPOvyT3V1epn0GQIOChSweNwfwo4iPHhi1o89+l1fovfVmZlpKYLtJoQVISwHxVOBXwzg78qATnuQMd5uMEofi6oBw6rcz7eKwVEnRsvxVOpASkJHIDEfsI+mm3HXUMtNrcdcUEIQhJUpSicAADcknsjpKptV8xcegWglwalPNVWo9fR7YByZwpAcmt90sg8/FZGB2Z7LO6PXRjK/R7n1NlykApclaKTz7QqY/wDrH1v1YtDVDWuj2wyug2c1LT0+ynqusSn+yyuNsDGOIjuTsMbnsjT8c2oipWlkJz5+3M+ivsHwKqxKURxMufQdpPAKVuTFgaMWYxIS7LFMk2xhmWZTxPzS8YKj2rUe1SvaYznqlqpcF8OqlitVOo4VlEk0s/CDsLqvlHw5DxxmI4PdNfV0kD0ys1iaJVjOSE/8IQPYBFsSli2HpTRmrq1Yq0s/Nc5emtjrEKX+qlGOJ1Q/yjme+OZulrMVl3IgbE+J7+fcurQUGE7KxiardvzcBy/tHD+4+FtFCtMdKrjvdbc0hs06jn4088n447m081eeyfHsiUXbqtppolIzFBsKTYuK6OHq5iaUviQhXP4V0D1sHfq0Y7jwxUmtfSJum+UPUaghduW4QEBlhZTMPp7nFpOyfopwMbEkRSIAAwBgRv8AgmxkVPaWqzdy9/Yea0DaHbOsxUmNp3Y+Q+vP5dikV/XtdF91pVWuirPzzxJLbZOGWAfkto5JHlue0mI9CEb2xjY2hrRYBaWSXG5SPwkAZJwI7uyrUuG8663RLZpb1RnVjJSjAS2n9ZajslPiTGy9EOjJb1pmXrN5liv1tOFJYxxScurn6qSMuKH6ytu5IiBX4pBQt/xDc8hr9lligdJpos/6I9Hy7dQ1M1OoodoFuq9YTjyPhZgf4TZ3I+mrCe7ijbGmmnVpad0j8nWxS25fiHw8yvC5iYPe4vmfLkOwCJYAAAAAAOQEI0TEMXnrjZxs3kPrzVpFA2PTVIQhFUsyQhCCJCEIIkIQgiQhCCJCEIIkIQgiQhEL1A1OtOzEqaqE76RP49WSlhxun+LsQPFRHtjw+RsY3nGwUimpZqqQRQNLnHgFNIr7UPV207QU5KKmTU6mkf8ASShCik/TV8VPkd/CKA1C1kuy6+tlJZ78jUxfq9RKrIcWn6bnM57k4HZvvmt4pqjFuEI8Sui4RsCTaSvd/pH1Pt5qd6g6rXbeJUw/Nmm04n/opNakpUO5aua/I7eEQRCU5SnIQnYZxkJHfgQgSACScAc4ppJHSO3nm5XRqWjgpIxFAwNbyH5n4rXmid3WZN02Us61FT0x+TpQKdeclFNpJz6y1E49ZSiTFmRWXRzs0WvYrc9NMFup1cJmZjjGFIRj4Ns92Ackd6jFmxttJv8AQt38iuB478OK+UU5JaDqTck8Tw46JFA9JS/7nduik6RadPqYuKshK5ybbVwqlGFZGyvkHCVKKhuEjbdQi/ozLa/VsdPevpqIPWu0dQkiojn1bBGPqByLrDGN33yOF9xpIHaFRyk2A5roGKDoHp3cs5Z10UK4L1uuXQh2oTCpByZ4iptLnElIVgJCVjfc95Jj+CbS08viWqVzdH+pVS2rxoLfpC6YkLl+uAzhPCs4BJSRsopycLGCI5NaTfJ6a14uaeooKqy3SmlEVgu9T1Xo0qFcPV78eSnGdueY7rohLbnNUdQZ+5kzDN+B3gqDQCUywbLh4urCcnIUhOcnkU45mLuR744en3yXbrTa9xna4Lbf0rA2zju24n0Vm9GzU1epdiGZqLaGK7TXfRam0lPCOPHqrCTyCh2dhCh2RaEZi6IhZd1o1cepZP5MM8jgwdsl+Z4f9gqNOxQ4nCyGpc1gsMjblcA29VIicXMBKQhCICyJCEIIqz6S9/e97pVUKlLLSKpOYkqeknHwq+a/qJ4lewDbOYwYNPLu97dzUJdMcTQETCWOvcJC18W3WBON2+IhPHnme2NpXZp0/q5qu1VbqQ4iybd4peRkFAoNSmM/CuntDWQEg/K4Dj1TlU4qddsmr1qY0rmAy+qYp60PSqEjqUt4wWcjkvhJISOQGdto2GkxaLComsbm5xBd9Gjtt5H0xiilqy4sBIaCcuAGpPYvOKzbYrt4XDL0C3Kc7P1B/dLaNghPatauSUjtJ/5jaWlGktk6H0JN2XlPys5cASQZpQyhknfq5dBGSrHyscR35DaPpda070Gt9dsWXJIqNcUB6S4pwKWpzHx33O/uQOWeQ5xUgTfGql08fDMVaeOxVjhYlkE/5W0/7nHaYrsf2tdMTT0wy+ff7ea2nZ7Yt9Qz4qsPRxDO5yJHZfQdp8LqRasayVm7g9TKWHKVQ1ApU3kB6YSefWKBwB9Ee0mP56Z6O1q5WW6rWFfkOgpT1innhwuuIHahJ+KnHylbdwMSd+l6ZaHU9qsX3UGq3c3D1ktT2AFkK7OBsn/3F4HPGOUZ81o1yvHUp92TffNKoBV8HTJZXqqHe6rm4duWyR2DtNdhOy1XibxNUGzfz8yy7Vb4ptlSYXD8Hg7QB/L6i+p7T5K5L715svTSmP2lpDTZefnk+q/VXPXYCxsTxZ4nlj2IGdidxGW7ouCt3RWnq1cNTmKlUHtlvvqycDkkDklI7AMCOsj9jqWH4VTYezdhbnz4rltVWTVUhklcSTzSEIk+nNg3XqBWRS7Xpbk0oEddMKBSxLjvcXjCfLcnsBidJI2Npc82AUZrS42Ci5IAyYv3RHo03NeXo9YusvW/QV4WlCk4m5lJ/VSR8GPpK332B5jQGh3R1tWwDL1isdXX7jQOITLqMMSyv8Js7ZH66sq7uHOIu2NQxLaW946X/wAvYfU+SsIaMDN66GxbOtuyKI3R7YpTFPlUgcXAMrdI+UtR3UrxJjlTtxW/IzK5adrtLln0fGaem20KT5gnIjrNULtlrKs6crTwSt9IDcqyTu66rZI8hzPgDGI56Zfn56YnpxwvTMy6p15xXNa1HJP2mNAxDEjE/PrOOZut92a2VOLxule7cYMhlqePkt0+621fnNRfv7X4oe621fnNRfv7X4oyPolZjN7X0zTpxpaqbLtGYnSglOUDASjiHIqJ88BWOUSHpI0SzbcrtNots0piSmkMF6c6pSiMKOEA5J32Ue/GO8RHGISmEzbotpr9lZv2SoW4g2gEzi8i5s0WA7c/pxC0v7rbV+c1F+/tfijsabUafUmC/Tp6VnGgrhK5d1LiQe7KSd48/wDhT3D7Iv7oe0+fTPXBVAFt05TbTHclx4EqyB2lKTz+mIU2JumlDN3VMb2Lhw2ifUiYkttkQM7kDmtEPutMMrefdQ00gcS1rUEpSO8k8o6j3W2r85qL9/a/FGXOkBfc1dV4TlLlZxw0OQdLDTKVYQ84g4W4R8r1gQM52AI5xWZCQMkCPE2L7jy1jbgLNhuwJnp2y1Epa5wvYDS/PPX5Ld/uttX5zUX7+1+KHuttX5zUX7+1+KMp0XRq9qnbqq6JOUlJbqC+23MPcLjqMZBCQDjI3GSIrtPApIUAMEZG0fH4pKwAujtdZafYigqS5sNVvFuRsAbeq3h7rbV+c1F+/tfih7rbV+c1F+/tfijCBCQCSAAOcWCnR28xZz90PyspLSzMqqbMu86Q+W0pKieHGAcDOCQYMxSWS+7HeyVOw9BS7vTVW7vGwuBmfNau91tq/Oai/f2vxRyJC4KDUJgS0hW6bNvEZDbE0haj7AcxgjhT3D7I+m3FS7qJhpamXGjxocQeFSCORBHIx4GMu4s9VId/s6ht1Zzf+0e69B44FTrVHpbiG6lVpCSWscSUzEwhsqHeAojMdNa9WnKdpnIVq730tTLFOS/POHbGE5JPjjG3fGO7+uWbvC652vzqeFT6sNNH9E0NkI9g5+JMTquuEDGkDM8Fq2A7MPxSeRjn2YzIuGdz2fPy5raXuttX5zUX7+1+KHuttX5zUX7+1+KMSWnQ5i47mp1Dk0EuzkwlriAzwJz6yz4JTk+yLm6QNm6f2VZElK0mjIZrE0+lDD3WrU4UI3cWrKtxggcuahyjBHiMr43SbosO37K2q9kqGlq4qQzOL5NLNGQ5nPTXnoVd87cloTkq5LPXPSQ24OFXV1JCFY8FJUCPYYi1O050hqrzv5Op1Jn3R67vUTpdVueasLJ37zGP+FPcPsiyujVTKjO6sU+akCptiRbcdnFjYdWUKSEHv4lFO3gT2RgZiAnka10YN1Y1OyTsLpJZ4atzd0E8gbcDY8dAruvHSbTeWtSqTJo7NO6mVccE0h5YLRSMhW5xzHLt5RkdBJQkqGCRuI0l0sLwErS5WzZN34ec4Zmd4T8VlJ9RJ/iUM+SfHfN0RsTMfS7rABbWyudi2VZoTPUvLt83FyTYDK+fP6ArnW/SpuuV2Ro0gjimZ19LLY7iTuo+AGSfAGNX+9ppVb0vJflWSpjLqAngenJooLq04yr1lAE5wT5xX3RMtIPTU7eU43lDWZSRyPlfpF+zZI81RB+kJdvuq1BmGmFBVPpWZSWx8pQPwi/aoY8kjvjJAGU1P0r2gl2gP5+ZKLib6jGMV+AppSxkYu4tPE8OF+A81qoXZagAAuaigD/zzX4o5lMrNHqi1t0yqyE6tAytMvMIcKR3nhJxGBCEgZIAEa76N9oi2tP2p2Ya4Z+scM27kYUhsp+DR4YTvjvUYn0de+ok3d2wWrbQ7K02D0vTdMS4mwFhnz48B9FZ0Ub0k9MLhrdWpOo+nriWrvoWMNkgelNJJISM7FQKlDBwFJUoZ5ReUIu6aofTyCRn2I5FaK5ocLFZRsfWLSqn6kVG975pNwWjfM1KplKi3MMuuSxCUtpwhABUnZpPxkjt3MdNcN7US5dQK1O6B29cFQuu42TKT1WIW3JstKCQpYQr4qvUB41hIByRxHaNeT9Lpk+pKp6nSk0pOwLzKVkfaI/pJScnItdVJSjEs3nPAy2EDPkIshiUDXb7Yze1rF122Ggta5HZdY+jNrXUC6PumrGmFgM0ZbrczVJhfpFSmUZw48RjAJ3KUjCRnnjPbFiQhFVNK+Z5kebkrKAGiwSEIRjX1IQjgV2Vn52QVKSE8ZBTvqrmUpCnG09vADtxdxOQOeDHwmwXpjQ5wBNu1Vdrjqo5RC5a1pcc3cDiSHnGEdZ6GnyAOXMHYfJ5nsBzBLTk8xUROy0zMtz3WFQeQs9aVknJyN+IknxOY2haMnYds1pdsUWYpjddW0Zl9lUwlc88nO7jhJ41ZJ5nviL6xzlmaXyExqMqxjVKtngQuVl9krx8dxeClodhcxns35RXy4VVVkrRfM6D2/At5wjanDsIhfDHCSLf1Ei7j2jgOQBNu0kqqbD0cmJiQVc1/TybdoTSS86mYWG3nE8yVqUcNDtyd/Ac46TUrpGUi3KWu0dF6czJyrYKV1dbXM9qm0KGVH6a/sPOKY1Z1XvHUuodbX58tyCFcTFNlyUy7XceH5SvpKye7EQWOg4LshT0QD5xvO9Pv8u9abju1dbi77PdZvADQe57SuTVZ+eqtSmKnU5x+dnZlfG/MPuFbjiu8k7mONCEbiAALBasTdI+mm3HXEtNNrccWQlKEJJUonkABzMfMcyhVWpUKsylZo825J1CTdDsu+gAltY5HByD5HYwN7Zar6LXzWiNEei5WK91Fa1CL9Gpp9ZNNR6s08OzjP6IeHxv4Y2Da1u0O1qMzRrepcrTZBkeoywjhHiSeZJ7Sck9sU10fukVRb7DFAuf0ejXIRwt+tiXnTtugn4qz+oT5E9l8xzbGKitfNuVOVtBw8OferiBsYbdiQhEL1ivhqxLRXUUpbdqD6upkmVnZThGcn6KRkn7O2KSR7Y2lztAp9LTS1UzYYhdzjYL+2oViW3eS5Ny5HpstSnF1LSJotNgnmogczjbP9TFb1aw9BaUoon6/LMuDm3+WeJY+qCT/tGfa7W6vXZx+brFSmp119ZWvrXCU5PYE8gO4AYjlWPatVu6vs0SisBTqxxOOK2bZQOa1HuHdzJwBGvyVzJX9WIEnnmusUmzNTQU/wDjVzmMaLkNyA4nMn6LQND1J0fsGmOU+2UzL4UrjcMvLrWt5XepxeM+07dkZ3uqtzdx3HP1yePw848XCkHIQOSUjwCQB7IsLWq1bVsKj0u26ekz1ffPpU5POqIUlsZASEA4SFKzgbnCTvFVRgrJZCRE+wtwCtdnaCja11bAXOMn/U85kA69x7c8gv6ysu9NzTMpLNlx99xLTSBzUtRASPaSI1RdLzGkehTdNk3UJqbjPozSxjK5lwErcHfj1leQAiteizaP5Xu165ZtkKk6SMMlQ2VMKG2P4U7+ZTHA6TF2C4b9NKlnOKSooUwkg7LeVguH2EBP1TGWD/d6d03F2QUDFD+r4vFh4zji67+/gPX1PJVXuTkkknmSckxK9JbWN4X7T6OtsrlOIvzhxsGUbqB/iOE/WiKRqTor2oaTZ71xzTeJqrqy1kbpl07J/wAxyryxEeig6eYNOmpVvtLin6bh75WnrHJveePgM/Bdv0jLr9zGnrklJrDc9VP7IwEnBQ3j4RY8k7eahGRAMDAif693aLs1CmnJd0rp9OBk5XByk8JPGsfxK7e0JTEAj1Xz9NMbaDILDsphX6dh7Q4dd/WPjoPAet1NNFrUVd+oMhIuJJkpZQm5w42LaFA8H1jhPkTF99Jy60UKwzQ5dfDOVrilwlJ3SwMdYfIghP1o+ejBan5DsU1uaZ6udrB608Q9ZLCSQ2PaMr+tFFa4XWq7dQp6aad45CTPokmAduBJ9ZX1lZPliJf/ACtH/wBz/l/8+aoD/wAc2htrFT+RIP1d5hqg8TrQy1DdmoklLPM9ZISZ9LnCR6vCk+qk/wASsDHdxRBY0/onISOnWj05eVaHA7OoE4vbCuqwAy2PFROfNcQqKESyje0GZ8Fse0uIOoqEiL/Mf1Wjjc8u752VmXzbVLuyhKpFZdmESKnEuOJZe6vjKdwCe7O+PARV9X0z0QpHEKpWGJNSeaHqzwq9iSrJiiL4ve4bvrL1Rqk88hCzhqUadUGWUdiQnkfEncx0VLp81UagxT6bKrmJuZcDbTLafWWo9n/7EyfEIpHZRg9pVBhmydbSQAPrHMGpDcgOed/Wy0dbd0aG6fPPTNBmXJqbdTwl5tt2Yc4f1UqUMAeWM9sU9rHexvq8V1Nlt1mnsNhmTadxxJTzUo42yVZPPliJleWnlA040zcnLg4Kpc1T/s8qgLIallEZKkgfGKAM8R2JIGN4pmMFXLKGiJwAGth9VZ4BQUUkrq6Jz5HZt33m9+Zb2cL99kOwyY1doJQZWxtLnrjrB6h2ea9PmVrGC0yE5Qnfl6uVeajFB6N2kbyvySprrfFIMn0ieJG3VJ+T9Y4T5E90W90rrtTJ0iUsuRWA5NhL84En4jSVeog/xKGfJPjHuhAhY6odwyHeou08jsQqYcIiP9R3n9jR+X8uaoe9Lgm7puifr06SHJp0qQgn+7b5IR7E4EcGkU+bq1VlKXINKdmpt5LLSQM5Uo4z5DmT2AGOLF69E+0TN1ebvCbbyxJgy0mCNi6oArX9VO31j3REgidUTBvPX6rYMTrYsIoHSgWDBZo7dAPzgrC1EqEnpVow3S6StLM0WRIyRT8YurBK3fMessnvx3xkgeZPiTmLN6R93e6W/nZGWc4qfSAZZrCshbn6Rf2+r9XxisozV8wkl3W6NyCr9lcOdSUXSy/5kp3nHjnp795KmejFpqvC/pGnutcchLn0mdONurTuE/WVhPkT3RtRICUhKQAAMADsiqejLaIoFjCszDfDPVoJfVxDdLIz1afaCVfW8IteLrDafoobnU5+y5ttjivx+IFjD1I+qO/ifPLuASEIRYLU0hCEESEIQRIQhBF11y12jW3R36xXqlLU6Ql08Tj76+FI8B3nuA3PZGRda+lTUqmX6Npw2unSJBQurPJImHPFpB/ux4qyrwTjfp+nHfwuG/5ezpB8qkLfBMwAfVXNrAz58CcJ8CpYjPMbvguBxdE2ecXJzAOg5d6rqipcCWtXOk6zWJOvN1+Vqk61Vm3uvROh5ReDn63GTknvzz5GNr9HXpAUu/5Zq0r1EpKXC4OqbKk/AVFOOwHZKzvlB2PMdww1AEgggkEHIIOCD3xdYhhsNdHuvyI0PL7dijRTujK13r90Xmnw/cWmTCGXcFb9EyEoX3lgnZJ+gdj2EcjkmdlZmSnHpOdl3ZaZYWW3WXUFK21DmCDuDGsOjZ0kypUtaOpE4MnDclWXDzOwCHz39znsPfFwa4aJ2rqlImccCabXkN/2eqS6ASvb1Uuj9Ijl4jsIijgxOow2T4euzbwd+a/MKU+Fkw349V51QiV6n6fXRpzX/wAkXNI9SpziMtMtniZmkjGVNq7eYyDgjO4iKRtUcjZGh7DcFQHNLTYpCEI9r4gJCgoEgg5BB3B740z0fuk3OUMS9uajPPT1LSA2xVt3H5cdgdG5cTj5Q9YY34uYzNCIlZRQ1ke5KL/MdyyRyujN2r1hpk/JVSnsVCnTbM3KTCAtl5lYWhaT2gjYxnfpiCZ/LVtqUlfool5gIV8nrCpHEPPATGcNEtZbp0uqAbkXPT6G6sGZpj6jwHfdTZ/Rr8eR7QY29Z11af61WapUslioS+3pUhMpAflV9nEnOUnuUDg9hjm2PYBPBGWg3adD78ltuzeNR0Fcypc29r3HHMEZeaxxFkaIakSOnz9SM9R3p5E6EYdl1JDiOHPq+sQCk5zz5xdy9BNOVLKhI1BAPyRPu4H2mPz3gtOv2Oo/f3P6xqEWG1UTw9pFx+cl0qt2xwSugdBO15a7XIDt4OWY73uGbuq6qhXpzIXNOkoRnPVtjZCPYMe3MdSw06++3LsNqcedWG20J5qUTgAeJJAjWXvBadfsdR+/uf1jn27ozYlCrcpWJGRmzNSjnWM9dNrWkKHI8JODjmPGPP6VUOddxGf5yWUbc4VDDuQsd1RYCwtkMhquE8ljR7QxSEKQqotMEJUR/ezjud9uYCj/AJU84yU4tx1xbrrinHFqKlrUclSicknxJjcF/WPQb3l5WWryJpxmVWpxtDMwpscRGMnHM4yB5nviJe8Fp1+x1H7+5/WJVZQzSkBlt0CwVHs9tPQUEcklTvGWRxLiAPAajtPisy2Lbz91XdTaAxxj0t4JdWn5DY3WrwwkH24jVetFxs2Hpg63SwiXmHG0yFObTtwZGMj+FAJ9gjn2NpjaVmVN2pUSTfTNONdUXHn1OlKSQSBnlnA+yP737p9bt7uyrlfROOiUSoMoamVNpHFjJwOZ2H2Rkp6KSCFwFt8qNi+0dHieIwvkDugjztYXJ10va2QGul1iMDAxEj00tly772p1CSD1LrnHNKHyWE7rP2beahGkveC06/Y6j9/c/rEksPTe1bJnZmdoUo+iYmGw0tx59ThCM5wM8gTjPfgd0Q4sJl3xv2sthrtvaI07xTB2+RlcC1+ep01XVa8XO1Z+mswzJr6ibnUegSSW9ijKSCod3CkE578RjsAAAAYA5Rtu/dPbcvd+Vdr6Jx0yqVJaS1MqbSOIjJwOZ2G/hEZ94LTr9jqP39z+sSK6inqJLttYaKn2Z2kwzCaTckDi9xu4gDw48vUlZx0uthd331TqJwFUutfWzZ/VZRurPnsnzUI0H0qW32tK2mZRnhlETrIeCBhKEDIQMd3FwjzxEwsLTm1rJmpqaoMq+h6ZQlDi3n1OEJBJwM8ue/kIlE/KSs/Juyc7LtTMs8kodadSFJWk8wQecZaegMcDmOPWcoWLbVMqsUhqY2kxxWIByJPE8c+XcvP2JVpTdbFl3rLV+ZkFTzTbTjSm0EBY4h8ZOdsjHhsTGkZzQnTiZmFPClzcvxb8DM64lA8hnb2R/H3gtOv2Oo/f3P6xAZhdSxwc0i4/OS2ifbbB6mF0UrX2cLEWHH/UqA1iv12/rmRPtsPStPlmg1Ky7pBUnO61KwSMk93YB4xCY1r7wWnX7HUfv7n9Y/W9BNOUOJUZGfXgg8Kp5wg+BGdxH2TDKmRxc4i57fsvlLtpgtJC2CFrw1osBYf+y6/o+UGTsvTGZu6rYZdn2PTXnFjduWSklA9oyr60ZxvSvzd0XTUK9OKVxzbxUhBP923yQgeScD7T2xfXSrutFPoUnZcgUpXOAPTQT8hhBHAn6yh9iT3xm2Mde8M3admjfmpmylO+oMuKzjrynLsaNPzkAv70+TmqhPy8hIsl6amXUtMtj5S1HAH2nnGtLtnJPSLRhEnT1pE020JWUON3ZleSpz/5LPlFYdFG0hUrimrsmm+KWpuWJbPIzCkgk/VQof5/CL9u+zreu1Mui4JD01EsSWklxSQknmcAjeJWH0zxC6Rv9RyCotrcZp3YjFSzXMUZu4DieA8vmVhclRJKlKUo7lSjkk95MSrSa1HLxvqQpBbKpNKw/OnsDCSCofW2T9bwjTvvNacfNxv+c5+KO9tCyLXtJ6ZeoFKbk3JlKUurClKKgkkgZJOOZjxFhDw8F5FlJrtvqV9M9tMxweRYEgWB568FIWkIabS22kJQgBKUjkAOQj6hCL9cpSEIQRIQhBEhCEESIhrHektp/pxV7nf4FOy7JTKNKOA7MK2bR7VYz4AxL4xL06b/AE1u9JWxpB0qk6EetmyD6q5paNh48CFY81qHYYssJovjKlsZ01PcPfRYppOjYSs6zs1Mz04/Ozr6n5qYcU686rmtaiSpR8ySY/lCEdPtZUiQhCPqL8VgJOeWN49HOi5Qa3b2iVBk6/NzD8262qYS08vi9GaWcttAnfATw7dhJA2AjFPRxsT3wdWKZSH2yunSp9OqHPHUtkeqT9JRSnyJj0kAAAAAAGwAjTtqasWbTjvP0VjRR6uXUXjbNCu+gTFCuOms1CQmE4W24N0nsUkjdKh2KBBEYi1+6O1dsL0ivW519atlJKlEDimZNP8AiAD1kD9cchzA5nekCAQQQCDzBigw7FJ6F12G7eI4fYqVLC2QZryVBBGQciP2Nq6/9GWn3EqYuLT9EvTKytRcfkFK4ZaaJ5lPY0vt29UnnjOYxtXKVU6HVZik1mQmKfPy6uF6XfQULQfI9ncRseYjoFBiUFczejOfEcR+c1VSwOiOa4cIQiwWFI7W0bjrdpXBL163qg7IVCX+K62fjJPNKhyUk9oO0dVCPLmhwLXC4K+gkG4W9ej/ANIihX8Jeg3D1NGucpCUoJxLzisblok7K7eA79xVvi9I8lgSCCCQQcgg4IPfGm+j70m5yiiWtvUV56epow3L1bHE9LpxgB0c1p+l8YduY03FdnS28tKMv4+3srGCrv1XrZ0I41KqEjVacxUaZOMTknMIDjL7CwtDiTyII2McmNSIINipyQhCPiJCEIIkIQgiQhCCJCEIIkIQgiRxqrPytLpk1Up51LMrKtKeeWeSUpGSfsEcmK814ol23LajdBtZiXUiZdzPLdfDfwacEIHflWM+CfGMcryxhc0XKl0FOyoqWRSODWk5k5WHH7dqyne9wTV1XXUa/NlQVNulTaD+jbGyEexIHtye2OrlJaYnJtmTlGVPTD7iW2m081KUcAfaYstOg2opUAZOmpHeZ0f0id6K6NVu370br10Jk+rkmyqUbZe6ziePq8R2GwBOPEjujWGUc8snWaczmV2yfaLC6KkPQytO4Oq0HWwyCt3Tu2mLRs2nUFnhKpdr4ZaR/eOndavaSYkEIRtLWhjQ0aBcNmmfPI6WQ3c4knvKQhCPSxJCEIIkIQgiQhCCJCEIIusuuen6ZbdQn6VTXapPsS6ly0m2QFPOY9VOSQBk4ye6PPiqaL611SpTVSqFk1V+cm3lPPuqcZytajkn4/eY9GoRaYdislAHdG0Ennf3WGWES6rzd94nV/5hVP8AmM/jh7xOr/zCqf8AMZ/HHpFCLP8AdVT/AAb6+6w/BRrzd94nV/5hVP8AmM/jh7xOr/zCqf8AMZ/HHpFCH7qqf4N9fdPgo1R3Q+0xn7BsibqFw08ydfqz5LzSykrZZQSltBKSRv6y+fyh3ReMIRQVVS+pmdK/UqUxoY3dCQhCI69JEA1i0ltPU+lhmtS3UVFlJEpUmAA+z4Z+UnPyTt5HeJ/CMkUz4Xh8ZsQvhAcLFeaWsGlF2aY1Uy9blTMU5xWJapsIPUPdwJ+Qv6J9mecQOPVuu0il16kzFJrMhLz8jMIKHmH0BSFg+B/5ioz0XtIMkijVAeAqT23/AHRuNHtRH0dqhp3uY4+uSr5KI36hWAIRv7813SD9z1D/AFJ3+sPzXdIP3PUP9Sd/rEr9z0fJ3kPdePgpOYWAYRv7813SD9z1D/Unf6w/Nd0g/c9Q/wBSd/rD9z0fJ3kPdPgpOYWStE9Zbq0vnwiQc/KFEcWVTFLfXhtWeam1bltfiNj2g8xvDSzUi1dSKEmqW5Pha0gekybpCZiWV3LRnbwIyD2ExBPzXdIP3PUP9Sd/rHbWloDp5addYrlus1inVBnZLrVTd3T2pUCcKScbpIIMUmKVmG1oL2BzX87DPvz9VKhjljyJuFasIQjW1KSEIQRIQhBEhCEESEIQRIQhBEhCEESEIQRIQhBEhCEESEIQRIQhBEhCEESEIQRIQhBEhCEESEIQRIQhBEhCEESEIQRIQhBEhCEESEIQRIQhBEhCEESEIQRIQhBEhCEESEIQRIQhBEhCEESEIQRIQhBEhCEESEIQRIQhBEhCEESEIQRf/9k=" alt="Kamati" style="height:36px;width:auto;">
+    <div class="user-pill" onclick="cerrarSesion()">
+      <div class="admin-dot" id="user-dot" style="background:var(--text3)"></div>
+      <div><div class="up-name" id="user-name-badge">—</div><div class="up-role" id="user-role-badge">—</div></div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 18px 6px;">
+    <div style="display:flex;gap:6px;align-items:center;">
+      <div id="sync-badge" style="font-size:11px;font-weight:600;padding:4px 10px;border-radius:99px;background:var(--bg3);color:var(--text3);cursor:pointer;" onclick="loadFromDrive()">💾 Local</div>
+      <button onclick="forzarSync()" style="font-size:11px;font-weight:600;padding:4px 12px;border-radius:99px;background:var(--blue-bg);color:var(--accent);border:1px solid rgba(79,127,255,0.3);cursor:pointer;font-family:'DM Sans',sans-serif;touch-action:manipulation;">⬆ Subir a Drive</button>
+    </div>
+  </div>
+  <div class="home-header">
+    <h2 id="home-greeting">Buen día</h2>
+    <p id="home-date"></p>
+  </div>
+  <div id="home-alerts"></div>
+  <div class="home-stats">
+    <div class="stat-pill b"><div class="n" id="s-total">0</div><div class="l">Total</div></div>
+    <div class="stat-pill g"><div class="n" id="s-disp">0</div><div class="l">Disponibles</div></div>
+    <div class="stat-pill a"><div class="n" id="s-pres">0</div><div class="l">Prestadas</div></div>
+    <div class="stat-pill r"><div class="n" id="s-baja">0</div><div class="l">De baja</div></div>
+  </div>
+  <div class="action-grid">
+    <div class="action-card green" onclick="goTo('screen-salida')"><div class="glow"></div><div class="ac-icon">📤</div><div class="ac-title">Salida</div><div class="ac-desc">Préstamo a proyecto</div></div>
+    <div class="action-card amber" onclick="goTo('screen-ingreso')"><div class="glow"></div><div class="ac-icon">📥</div><div class="ac-title">Ingreso</div><div class="ac-desc">Devolución al almacén</div></div>
+    <div class="action-card blue full" onclick="goTo('screen-mtto')"><div class="glow"></div><div class="ac-icon">🔧</div><div class="ac-title">Mantenimiento</div><div class="ac-desc">Registrar revisión o mantenimiento</div></div>
+    <!-- Admin-only cards -->
+    <div class="action-card full" id="card-inventario" onclick="adminAction('screen-inventario')" style="border-color:var(--border2)">
+      <div class="admin-only-badge" id="badge-inv">Admin</div>
+      <div class="ac-icon">📋</div><div class="ac-title" style="color:var(--text)">Inventario</div>
+      <div class="ac-desc">Ver, agregar y editar herramientas</div>
+    </div>
+    <div class="action-card red full" id="card-baja" onclick="adminAction('screen-baja')" style="display:none">
+      <div class="glow"></div><div class="admin-only-badge">Admin</div>
+      <div class="ac-icon">🗑️</div><div class="ac-title">Disposición final</div>
+      <div class="ac-desc">Dar de baja una herramienta fuera de uso</div>
+    </div>
+    <div class="action-card full" id="card-usuarios" onclick="adminAction('screen-usuarios')" style="border-color:var(--border2);display:none">
+      <div class="admin-only-badge">Admin</div>
+      <div class="ac-icon">👥</div>
+      <div class="ac-title" style="color:var(--text)">Gestión de usuarios</div>
+      <div class="ac-desc">Crear y eliminar operarios</div>
+    </div>
+    <div class="action-card full" onclick="goTo('screen-historial')" style="border-color:var(--border2)">
+      <div class="ac-icon">🕐</div><div class="ac-title" style="color:var(--text)">Historial</div><div class="ac-desc">Movimientos registrados</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ SALIDA ═══ -->
+<div id="screen-salida" class="screen">
+  <div class="topbar"><div class="back-btn" onclick="goBack()">←</div><div class="logo" style="font-size:16px">Registrar <span>Salida</span></div><div class="time-badge" id="clock-salida">--:--</div></div>
+  <div class="stepper"><div class="step-dot active" id="sd1"></div><div class="step-dot" id="sd2"></div><div class="step-dot" id="sd3"></div></div>
+  <div id="sal-step1" class="form-body">
+    <div class="form-section"><div class="form-section-title">Datos del responsable</div>
+      <div class="field"><label>Nombre completo *</label><input type="text" id="sal-nombre" placeholder="Ej: Juan Pérez González"></div>
+      <div class="field"><label>Identificación (CC / CE) *</label><input type="number" id="sal-id" placeholder="Número de documento"></div>
+      <div class="field"><label>Cargo / Rol</label><input type="text" id="sal-cargo" placeholder="Ej: Técnico eléctrico"></div>
+      <div class="field"><label>Fecha y hora de salida</label><div class="readonly-field" id="sal-fecha">—</div></div>
+    </div>
+  </div>
+  <div class="footer-btn" id="sal-foot1"><button class="btn btn-green" onclick="salStep(2)">Continuar → Escanear QR</button></div>
+  <div id="sal-step2" class="form-body" style="display:none">
+    <div class="form-section"><div class="form-section-title">Herramientas a retirar</div>
+      <div class="qr-zone" onclick="openScanner('salida')"><div class="qr-icon">📷</div><p>Toca para escanear QR</p><div class="qr-hint">Escanea una o varias herramientas</div></div>
+      <div class="qr-manual"><input type="text" id="qr-manual-sal" placeholder="Código HV manual" style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:13px;padding:9px 12px;outline:none"><button class="btn btn-secondary btn-sm" onclick="addManualQR('salida')">Agregar</button></div>
+      <div class="qr-list" id="qr-list-sal"></div>
+    </div>
+  </div>
+  <div class="footer-btn" id="sal-foot2" style="display:none"><button class="btn btn-green" onclick="salStep(3)">Continuar → Proyecto</button></div>
+  <div id="sal-step3" class="form-body" style="display:none">
+    <div class="form-section"><div class="form-section-title">Destino de las herramientas</div>
+      <div class="field"><label>Proyecto / Obra *</label><input type="text" id="sal-proyecto" placeholder="Ej: Edificio Torres Norte — Piso 8"></div>
+      <div class="field"><label>Dirección del proyecto</label><input type="text" id="sal-ubicacion" placeholder="Ej: Calle 72 #15-40, Bogotá"></div>
+      <div class="field"><label>Fecha estimada de devolución</label><input type="date" id="sal-dev"></div>
+      <div class="field"><label>Notas adicionales</label><textarea id="sal-notas" placeholder="Observaciones..."></textarea></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">Resumen de salida</div>
+      <div id="sal-resumen" style="background:var(--bg3);border-radius:var(--radius-sm);padding:14px;font-size:13px;color:var(--text2);line-height:1.7;"></div>
+    </div>
+  </div>
+  <div class="footer-btn" id="sal-foot3" style="display:none"><button class="btn btn-green" onclick="confirmarSalida()">✓ Confirmar Salida</button></div>
+</div>
+
+<!-- ═══ INGRESO ═══ -->
+<div id="screen-ingreso" class="screen">
+  <div class="topbar"><div class="back-btn" onclick="goBack()">←</div><div class="logo" style="font-size:16px">Registrar <span>Ingreso</span></div><div class="time-badge" id="clock-ingreso">--:--</div></div>
+  <div class="form-body">
+    <div class="form-section"><div class="form-section-title">Datos del responsable</div>
+      <div class="field"><label>Nombre completo *</label><input type="text" id="ing-nombre" placeholder="Ej: Juan Pérez González"></div>
+      <div class="field"><label>Identificación (CC / CE) *</label><input type="number" id="ing-id" placeholder="Número de documento"></div>
+      <div class="field"><label>Fecha y hora de ingreso</label><div class="readonly-field" id="ing-fecha">—</div></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">Herramientas a devolver</div>
+      <div class="qr-zone" onclick="openScanner('ingreso')"><div class="qr-icon">📷</div><p>Toca para escanear QR</p><div class="qr-hint">Escanea las herramientas que se devuelven</div></div>
+      <div class="qr-manual"><input type="text" id="qr-manual-ing" placeholder="Código HV manual" style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:13px;padding:9px 12px;outline:none"><button class="btn btn-secondary btn-sm" onclick="addManualQR('ingreso')">Agregar</button></div>
+      <div class="qr-list" id="qr-list-ing"></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">Estado de devolución</div>
+      <div class="field"><label>Estado</label><select id="ing-estado"><option value="bueno">Bueno — sin novedades</option><option value="deterioro">Con deterioro leve</option><option value="mantenimiento">Requiere mantenimiento</option><option value="averiado">Averiado / dañado</option></select></div>
+      <div class="field"><label>Observaciones</label><textarea id="ing-notas" placeholder="Novedades, daños, faltantes..."></textarea></div>
+    </div>
+  </div>
+  <div class="footer-btn"><button class="btn btn-amber" onclick="confirmarIngreso()">✓ Confirmar Ingreso</button></div>
+</div>
+
+<!-- ═══ MANTENIMIENTO ═══ -->
+<div id="screen-mtto" class="screen">
+  <div class="topbar"><div class="back-btn" onclick="goBack()">←</div><div class="logo" style="font-size:16px">Registro <span>Mantenimiento</span></div><div class="time-badge" id="clock-mtto">--:--</div></div>
+  <div class="form-body">
+    <div class="form-section"><div class="form-section-title">Identificación</div>
+      <div class="field"><label>Realizado por *</label><input type="text" id="mt-nombre" placeholder="Nombre del técnico"></div>
+      <div class="field"><label>Identificación</label><input type="number" id="mt-id" placeholder="Número de documento"></div>
+      <div class="field"><label>Fecha y hora</label><div class="readonly-field" id="mt-fecha">—</div></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">Herramienta</div>
+      <div class="qr-zone" onclick="openScanner('mtto')"><div class="qr-icon">📷</div><p>Escanear QR de la herramienta</p><div class="qr-hint">Un equipo por mantenimiento</div></div>
+      <div class="qr-manual"><input type="text" id="qr-manual-mt" placeholder="Código HV manual" style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:13px;padding:9px 12px;outline:none"><button class="btn btn-secondary btn-sm" onclick="addManualQR('mtto')">Buscar</button></div>
+      <div class="qr-list" id="qr-list-mt"></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">Datos del mantenimiento</div>
+      <div class="field"><label>Número de revisión</label><select id="mt-revision"><option value="1">Primera revisión</option><option value="2">Segunda revisión</option><option value="3">Tercera revisión o más</option></select></div>
+      <div class="field"><label>Fecha de revisión</label><input type="date" id="mt-fecharev"></div>
+      <div class="field"><label>Estado resultado</label><select id="mt-estadorev"><option value="aprobado">Aprobado — en buen estado</option><option value="condicional">Condicional — requiere seguimiento</option><option value="rechazado">Rechazado — fuera de servicio</option></select></div>
+      <div class="field"><label>Actividad / Tipo</label><select id="mt-actividad"><option>Preventivo</option><option>Correctivo</option><option>Predictivo</option><option>Calibración</option><option>Limpieza general</option><option>Reemplazo de piezas</option></select></div>
+      <div class="field"><label>Frecuencia</label><select id="mt-frecuencia"><option>Mensual</option><option>Trimestral</option><option>Semestral</option><option>Anual</option><option>Por demanda</option></select></div>
+      <div class="field"><label>Próxima revisión</label><input type="date" id="mt-proxima"></div>
+      <div class="field"><label>Costo ($)</label><input type="number" id="mt-costo" placeholder="0"></div>
+      <div class="field"><label>Descripción</label><textarea id="mt-desc" placeholder="Detallar trabajos ejecutados..."></textarea></div>
+    </div>
+  </div>
+  <div class="footer-btn"><button class="btn btn-primary" onclick="confirmarMtto()">✓ Guardar Mantenimiento</button></div>
+</div>
+
+<!-- ═══ INVENTARIO (admin only) ═══ -->
+<div id="screen-inventario" class="screen">
+  <div class="topbar"><div class="back-btn" onclick="goBack()">←</div><div class="logo" style="font-size:16px">Inventario <span>completo</span></div><button class="btn btn-secondary btn-sm" onclick="prepNueva()">+ Agregar</button></div>
+  <div class="inv-topbar"><input type="text" placeholder="Buscar por HV, nombre, tipo..." oninput="filterInv(this.value)"></div>
+  <div class="tool-list" id="tool-list"></div>
+</div>
+
+<!-- ═══ DETALLE ═══ -->
+<div id="screen-detalle" class="screen">
+  <div class="topbar"><div class="back-btn" onclick="goBack()">←</div><div class="logo" style="font-size:16px">Detalle <span>herramienta</span></div><button class="btn btn-secondary btn-sm" id="btn-editar-detalle" onclick="editarActual()" style="display:none">Editar</button></div>
+  <div class="detail-body" id="detail-body"></div>
+</div>
+
+<!-- ═══ AGREGAR/EDITAR (admin only) ═══ -->
+<div id="screen-agregar" class="screen">
+  <div class="topbar"><div class="back-btn" onclick="goBack()">←</div><div class="logo" style="font-size:16px" id="ag-title">Nueva <span>Herramienta</span></div></div>
+  <div class="form-body">
+    <div class="form-section"><div class="form-section-title">Identificación</div>
+      <div class="field-row">
+        <div class="field"><label>HV (código) *</label><input type="text" id="ag-hv" placeholder="HV-001" oninput="liveQRPreview()"></div>
+        <div class="field"><label>Tipo</label><select id="ag-tipo"><option>Eléctrico</option><option>Manual</option><option>Medición</option><option>Seguridad</option><option>Neumático</option><option>Hidráulico</option><option>Otro</option></select></div>
+      </div>
+      <div class="field"><label>Nombre del equipo *</label><input type="text" id="ag-nombre" placeholder="Ej: Taladro percutor" oninput="liveQRPreview()"></div>
+      <div class="field"><label>Marca</label><input type="text" id="ag-marca" oninput="liveQRPreview()" placeholder="Ej: Bosch"></div>
+      <div class="field-row">
+        <div class="field"><label>Referencia</label><input type="text" id="ag-ref" placeholder="GSB 18V-55"></div>
+        <div class="field"><label>Serie</label><input type="text" id="ag-serie" placeholder="SN-4892XX"></div>
+      </div>
+    </div>
+    <div class="form-section"><div class="form-section-title">Estado y ubicación</div>
+      <div class="field"><label>Estado</label><select id="ag-estado"><option value="disponible">Disponible</option><option value="prestada">Prestada</option><option value="mantenimiento">En mantenimiento</option></select></div>
+      <div class="field"><label>Ubicación actual</label><input type="text" id="ag-ubicacion" placeholder="Bodega A-1, Estante 3"></div>
+      <div class="field"><label>Responsable actual</label><input type="text" id="ag-responsable" placeholder="Nombre"></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">Primera revisión</div>
+      <div class="field"><label>Fecha</label><input type="date" id="ag-rev1-fecha"></div>
+      <div class="field"><label>Estado</label><select id="ag-rev1-estado"><option value="">— Sin registro —</option><option value="aprobado">Aprobado</option><option value="condicional">Condicional</option><option value="rechazado">Rechazado</option></select></div>
+      <div class="field"><label>Realizado por</label><input type="text" id="ag-rev1-por" placeholder="Técnico responsable"></div>
+      <div class="field"><label>Costo ($)</label><input type="number" id="ag-rev1-costo" placeholder="0"></div>
+      <div class="field"><label>Actividad</label><input type="text" id="ag-rev1-act" placeholder="Ej: Preventivo general"></div>
+      <div class="field"><label>Frecuencia</label><select id="ag-rev1-freq"><option value="">—</option><option>Mensual</option><option>Trimestral</option><option>Semestral</option><option>Anual</option><option>Por demanda</option></select></div>
+      <div class="field"><label>Próxima revisión</label><input type="date" id="ag-rev1-proxima"></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">Segunda revisión</div>
+      <div class="field"><label>Fecha</label><input type="date" id="ag-rev2-fecha"></div>
+      <div class="field"><label>Estado</label><select id="ag-rev2-estado"><option value="">— Sin registro —</option><option value="aprobado">Aprobado</option><option value="condicional">Condicional</option><option value="rechazado">Rechazado</option></select></div>
+      <div class="field"><label>Realizado por</label><input type="text" id="ag-rev2-por" placeholder="Técnico responsable"></div>
+      <div class="field"><label>Costo ($)</label><input type="number" id="ag-rev2-costo" placeholder="0"></div>
+      <div class="field"><label>Próxima revisión</label><input type="date" id="ag-rev2-proxima"></div>
+    </div>
+    <div class="form-section" id="qr-gen-section" style="display:none">
+      <div class="form-section-title">Código QR — Ficha de herramienta</div>
+      <div class="qr-generated"><canvas id="qr-canvas"></canvas>
+        <div class="qr-label" id="qr-gen-label">—</div><div class="qr-sublabel" id="qr-gen-sublabel">—</div>
+        <div class="qr-hint-note">Al escanear este QR con cualquier celular se abre la ficha completa con todos los datos.</div>
+        <button class="qr-download-btn" onclick="downloadQR()">⬇ Descargar QR</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-btn"><button class="btn btn-primary" onclick="guardarHerramienta()">✓ Guardar herramienta</button></div>
+</div>
+
+<!-- ═══ DISPOSICIÓN FINAL (admin only) ═══ -->
+<div id="screen-baja" class="screen">
+  <div class="topbar"><div class="back-btn" onclick="goBack()">←</div><div class="logo" style="font-size:16px">Disposición <span>Final</span></div><div class="time-badge" id="clock-baja">--:--</div></div>
+  <div class="form-body">
+    <div style="background:var(--red-bg);border:1px solid rgba(239,68,68,0.3);border-radius:var(--radius-sm);padding:13px 14px;margin-bottom:20px;font-size:13px;color:var(--text2);line-height:1.6;">
+      <strong style="color:var(--red);display:block;margin-bottom:4px;">⚠️ Acción irreversible</strong>
+      La herramienta quedará marcada como <strong style="color:var(--red)">Fuera de uso</strong> y no podrá ser asignada a proyectos. El registro quedará en el historial.
+    </div>
+    <div class="form-section"><div class="form-section-title">Identificar herramienta</div>
+      <div class="qr-zone" onclick="openScanner('baja')"><div class="qr-icon">📷</div><p>Escanear QR de la herramienta</p><div class="qr-hint">O ingresa el HV manualmente</div></div>
+      <div class="qr-manual"><input type="text" id="qr-manual-baja" placeholder="Código HV manual" style="flex:1;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-size:13px;padding:9px 12px;outline:none"><button class="btn btn-secondary btn-sm" onclick="addManualQR('baja')">Buscar</button></div>
+      <div class="qr-list" id="qr-list-baja"></div>
+      <div id="baja-tool-preview" style="display:none"></div>
+    </div>
+    <div class="form-section"><div class="form-section-title">Datos de la baja</div>
+      <div class="field"><label>Fecha de baja</label><input type="date" id="baja-fecha"></div>
+      <div class="field"><label>Motivo de baja *</label>
+        <select id="baja-motivo">
+          <option value="">— Seleccionar motivo —</option>
+          <option value="vida_util">Fin de vida útil</option>
+          <option value="dano_irreparable">Daño irreparable</option>
+          <option value="obsolescencia">Obsolescencia tecnológica</option>
+          <option value="accidente">Pérdida por accidente / siniestro</option>
+          <option value="robo">Robo o pérdida</option>
+          <option value="venta">Venta o donación</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+      <div class="field"><label>Descripción del estado final</label><textarea id="baja-descripcion" placeholder="Describe las condiciones en que se encontraba la herramienta al momento de la baja..."></textarea></div>
+      <div class="field"><label>Destino final</label>
+        <select id="baja-destino">
+          <option value="">— Seleccionar destino —</option>
+          <option value="chatarra">Chatarrización</option>
+          <option value="bodega_baja">Bodega de elementos dados de baja</option>
+          <option value="donacion">Donación</option>
+          <option value="venta">Venta como chatarra o remate</option>
+          <option value="destruccion">Destrucción controlada</option>
+          <option value="devolucion">Devolución al proveedor</option>
+          <option value="otro">Otro</option>
+        </select>
+      </div>
+      <div class="field"><label>Valor de recuperación ($)</label><input type="number" id="baja-valor" placeholder="0 si no aplica"></div>
+      <div class="field"><label>Autorizado por (administrador) *</label><div class="readonly-field" id="baja-admin">—</div></div>
+      <div class="field"><label>Fecha y hora del registro</label><div class="readonly-field" id="baja-timestamp">—</div></div>
+    </div>
+  </div>
+  <div class="footer-btn"><button class="btn btn-red" onclick="confirmarBaja()">🗑️ Confirmar Disposición Final</button></div>
+</div>
+
+<!-- ═══ GESTIÓN USUARIOS (admin only) ═══ -->
+<div id="screen-usuarios" class="screen">
+  <div class="topbar">
+    <div class="back-btn" onclick="goBack()">←</div>
+    <div class="logo" style="font-size:16px">Usuarios <span>registrados</span></div>
+    <button class="btn btn-secondary btn-sm" onclick="showAddUserForm()">+ Agregar</button>
+  </div>
+  <div style="padding:10px 18px 4px;">
+    <div style="font-size:12px;color:var(--text2);line-height:1.6;">Los operarios ingresan con su usuario y PIN de 4 dígitos. Solo el administrador puede crear o eliminar usuarios.</div>
+  </div>
+  <div class="user-mgmt-list" id="user-mgmt-list" style="padding-top:14px;"></div>
+</div>
+
+<!-- ═══ AGREGAR USUARIO (admin only) ═══ -->
+<div id="screen-add-user" class="screen">
+  <div class="topbar">
+    <div class="back-btn" onclick="goBack()">←</div>
+    <div class="logo" style="font-size:16px">Nuevo <span>usuario</span></div>
+  </div>
+  <div class="form-body">
+    <div class="form-section">
+      <div class="form-section-title">Datos del operario</div>
+      <div class="field"><label>Nombre completo *</label><input type="text" id="nu-nombre" placeholder="Ej: Juan Pérez González"></div>
+      <div class="field"><label>Usuario (para iniciar sesión) *</label><input type="text" id="nu-usuario" placeholder="Ej: jperez" autocomplete="off" style="text-transform:lowercase"></div>
+      <div class="field"><label>Cargo / Rol</label><input type="text" id="nu-cargo" placeholder="Ej: Técnico eléctrico"></div>
+    </div>
+    <div class="form-section">
+      <div class="form-section-title">PIN de acceso (4 dígitos)</div>
+      <div style="background:var(--bg3);border-radius:var(--radius);padding:20px;text-align:center;">
+        <div class="pin-dots" style="justify-content:center;margin-bottom:16px;">
+          <div class="pin-dot" id="nu-pd0"></div>
+          <div class="pin-dot" id="nu-pd1"></div>
+          <div class="pin-dot" id="nu-pd2"></div>
+          <div class="pin-dot" id="nu-pd3"></div>
+        </div>
+        <div class="pin-grid" style="margin:0 auto;">
+          <button type="button" class="pin-key" onclick="nuPinPress('1')">1</button>
+          <button type="button" class="pin-key" onclick="nuPinPress('2')">2</button>
+          <button type="button" class="pin-key" onclick="nuPinPress('3')">3</button>
+          <button type="button" class="pin-key" onclick="nuPinPress('4')">4</button>
+          <button type="button" class="pin-key" onclick="nuPinPress('5')">5</button>
+          <button type="button" class="pin-key" onclick="nuPinPress('6')">6</button>
+          <button type="button" class="pin-key" onclick="nuPinPress('7')">7</button>
+          <button type="button" class="pin-key" onclick="nuPinPress('8')">8</button>
+          <button type="button" class="pin-key" onclick="nuPinPress('9')">9</button>
+          <button type="button" class="pin-key empty"></button>
+          <button type="button" class="pin-key" onclick="nuPinPress('0')">0</button>
+          <button type="button" class="pin-key del" onclick="nuPinDel()">⌫</button>
+        </div>
+        <div style="font-size:11px;color:var(--text3);margin-top:14px;">El operario usará este PIN cada vez que inicie sesión</div>
+      </div>
+    </div>
+  </div>
+  <div class="footer-btn"><button class="btn btn-primary" onclick="guardarNuevoUsuario()">✓ Crear usuario</button></div>
+</div>
+
+<!-- ═══ HISTORIAL ═══ -->
+<div id="screen-historial" class="screen">
+  <div class="topbar"><div class="back-btn" onclick="goBack()">←</div><div class="logo" style="font-size:16px">Historial <span>movimientos</span></div></div>
+  <div class="hist-list" id="hist-list" style="padding-top:14px;"></div>
+</div>
+
+<!-- SCANNER -->
+<div class="qr-scanner-wrap" id="qr-scanner-wrap">
+  <video id="qr-video" autoplay playsinline muted></video>
+  <div class="qr-scanner-overlay"><div class="qr-frame"><div class="qr-scan-line"></div><div class="qr-corner-el tl"></div><div class="qr-corner-el tr"></div><div class="qr-corner-el bl"></div><div class="qr-corner-el br"></div></div></div>
+  <div class="qr-scanner-bottom"><div class="qr-scanner-status" id="qr-scanner-status">Apunta al código QR</div><button class="btn btn-secondary" onclick="closeScanner()">Cancelar</button></div>
+</div>
+
+<!-- ALERT MODAL -->
+<div class="alert-modal-bg" id="alert-modal-bg" onclick="closeAlertModal()">
+  <div class="alert-modal" onclick="event.stopPropagation()">
+    <h3>⚠️ Alertas de mantenimiento</h3>
+    <div class="am-sub" id="alert-modal-sub"></div>
+    <div id="alert-modal-list"></div>
+    <button class="btn btn-primary" style="margin-top:8px" onclick="closeAlertModal()">Entendido</button>
+  </div>
+</div>
+
+<!-- CONFIRM MODAL (baja) -->
+<div class="confirm-modal-bg" id="confirm-modal-bg">
+  <div class="confirm-modal">
+    <h3>¿Confirmar disposición final?</h3>
+    <p id="confirm-modal-msg">Esta acción no se puede deshacer. La herramienta quedará permanentemente fuera de servicio.</p>
+    <div class="confirm-btns">
+      <button class="btn btn-secondary" onclick="closeConfirmModal()">Cancelar</button>
+      <button class="btn btn-red" style="width:auto;flex:1" onclick="ejecutarBaja()">Confirmar baja</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsqr/1.4.0/jsqr.min.js"></script>
+<script>
+// ══════ AUTH ══════
+const ADMIN_USER = 'admin';
+const ADMIN_PASS = 'admin123';
+
+// Usuarios operarios: [{nombre, usuario, pin, cargo}]
+// Se guardan en memoria (no en Drive según configuración)
+let usuarios = [];
+
+let currentUser = null;
+let pinBuffer = '';
+let pinTargetUser = null;
+let nuPinBuffer = '';
+
+// ── Mostrar panel de login ──
+function showLoginPanel(panel){
+  ['select','admin','operario','pin'].forEach(p=>{
+    const el = document.getElementById('login-panel-'+p);
+    if(el) el.style.display = (p===panel)?'':'none';
+  });
+  if(panel==='operario') renderOperarioList();
+  if(panel==='pin'){ pinBuffer=''; updatePinDots('pd',false); document.getElementById('pin-error').style.display='none'; }
+}
+
+// ── Login Admin ──
+function doLoginAdmin(){
+  const user = document.getElementById('admin-user-input').value.trim();
+  const pass = document.getElementById('admin-pass-input').value;
+  document.getElementById('login-err-admin').style.display='none';
+  if(!user||!pass){ showToast('Completa usuario y contraseña'); return; }
+  if(user===ADMIN_USER && pass===ADMIN_PASS){
+    currentUser = {nombre:'Administrador', usuario:'admin', rol:'admin', cargo:'Administrador'};
+    applyUserUI();
+    goToHome();
+    setTimeout(loadFromDrive, 500);
+  } else {
+    document.getElementById('login-err-admin').style.display='block';
+  }
+}
+
+// ── Render lista operarios ──
+function renderOperarioList(){
+  const list = document.getElementById('operario-list');
+  const noEl = document.getElementById('no-operarios');
+  if(!usuarios.length){
+    list.innerHTML=''; noEl.style.display='block'; return;
+  }
+  noEl.style.display='none';
+  list.innerHTML = usuarios.map(u=>`
+    <button type="button" onclick="selectOperario('${u.usuario}')" style="width:100%;padding:13px 14px;background:var(--card);border:1px solid var(--border2);border-radius:var(--radius-sm);text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif;touch-action:manipulation;">
+      <div style="font-size:14px;font-weight:600;color:var(--text)">${u.nombre}</div>
+      <div style="font-size:11px;color:var(--text2);margin-top:2px;">${u.cargo||'Operario'} · @${u.usuario}</div>
+    </button>`).join('');
+}
+
+// ── Seleccionar operario → pedir PIN ──
+function selectOperario(usuario){
+  const u = usuarios.find(x=>x.usuario===usuario);
+  if(!u) return;
+  pinTargetUser = u;
+  document.getElementById('pin-user-label').textContent = u.nombre;
+  document.getElementById('pin-user-sub').textContent = 'Ingresa tu PIN de 4 dígitos';
+  showLoginPanel('pin');
+}
+
+// ── PIN pad (login) ──
+function updatePinDots(prefix, isError){
+  for(let i=0;i<4;i++){
+    const d = document.getElementById(prefix+i);
+    if(!d) return;
+    d.className = 'pin-dot' + (isError?' error':(i < pinBuffer.length?' filled':''));
+  }
+}
+
+function pinPress(digit){
+  if(pinBuffer.length>=4) return;
+  pinBuffer += digit;
+  updatePinDots('pd', false);
+  document.getElementById('pin-error').style.display='none';
+  if(pinBuffer.length===4) setTimeout(checkPin, 120);
+}
+
+function pinDel(){
+  pinBuffer = pinBuffer.slice(0,-1);
+  updatePinDots('pd', false);
+}
+
+function checkPin(){
+  if(!pinTargetUser) return;
+  if(pinBuffer === pinTargetUser.pin){
+    currentUser = {nombre:pinTargetUser.nombre, usuario:pinTargetUser.usuario, rol:'operario', cargo:pinTargetUser.cargo||'Operario'};
+    applyUserUI();
+    goToHome();
+    setTimeout(loadFromDrive, 500);
+  } else {
+    updatePinDots('pd', true);
+    document.getElementById('pin-error').style.display='block';
+    setTimeout(()=>{ pinBuffer=''; updatePinDots('pd',false); },1000);
+  }
+}
+
+// ── Aplicar UI según rol ──
+function applyUserUI(){
+  const isAdmin = currentUser.rol==='admin';
+  document.getElementById('user-name-badge').textContent = currentUser.nombre;
+  document.getElementById('user-role-badge').textContent = isAdmin?'Administrador':currentUser.cargo||'Operario';
+  document.getElementById('user-dot').style.background = isAdmin?'var(--accent)':'var(--green)';
+  document.getElementById('card-baja').style.display = isAdmin?'':'none';
+  document.getElementById('card-usuarios').style.display = isAdmin?'':'none';
+  document.getElementById('badge-inv').style.display = isAdmin?'':'none';
+  document.getElementById('btn-editar-detalle').style.display = isAdmin?'':'none';
+}
+
+function cerrarSesion(){
+  if(!confirm('¿Cerrar sesión?')) return;
+  currentUser=null; pinBuffer=''; pinTargetUser=null;
+  document.getElementById('admin-user-input').value='';
+  document.getElementById('admin-pass-input').value='';
+  document.getElementById(currentScreen).classList.remove('active');
+  screenStack=[];
+  currentScreen='screen-login';
+  document.getElementById('screen-login').classList.add('active');
+  showLoginPanel('select');
+}
+
+function requireAdmin(cb){
+  if(currentUser&&currentUser.rol==='admin'){ cb(); return; }
+  showToast('🔒 Solo el administrador puede hacer esto');
+}
+
+function adminAction(screen){
+  if(!currentUser||currentUser.rol!=='admin'){
+    showToast('🔒 Acceso restringido — solo administrador');
+    return;
+  }
+  goTo(screen);
+}
+
+// ── Gestión de usuarios ──
+function renderUserMgmt(){
+  const el = document.getElementById('user-mgmt-list');
+  if(!usuarios.length){
+    el.innerHTML='<div class="no-users">No hay operarios registrados.<br>Toca "+ Agregar" para crear el primero.</div>';
+    return;
+  }
+  el.innerHTML = usuarios.map(u=>`
+    <div class="user-item">
+      <div class="user-item-info">
+        <div class="ui-name">${u.nombre}</div>
+        <div class="ui-user">@${u.usuario} · PIN: ${'●'.repeat(4)}</div>
+        <div class="ui-cargo">${u.cargo||'Operario'}</div>
+      </div>
+      <button class="delete-user-btn" onclick="eliminarUsuario('${u.usuario}')">✕</button>
+    </div>`).join('');
+}
+
+function showAddUserForm(){
+  nuPinBuffer='';
+  ['nu-nombre','nu-usuario','nu-cargo'].forEach(id=>{ const el=document.getElementById(id); if(el)el.value=''; });
+  updateNuPinDots();
+  goTo('screen-add-user');
+}
+
+function eliminarUsuario(usuario){
+  const u = usuarios.find(x=>x.usuario===usuario);
+  if(!u) return;
+  if(!confirm(`¿Eliminar al usuario "${u.nombre}"?`)) return;
+  usuarios = usuarios.filter(x=>x.usuario!==usuario);
+  renderUserMgmt();
+  showToast('Usuario eliminado');
+  saveToLocalStorage();
+}
+
+// ── PIN pad para nuevo usuario ──
+function updateNuPinDots(){
+  for(let i=0;i<4;i++){
+    const d=document.getElementById('nu-pd'+i);
+    if(d) d.className='pin-dot'+(i<nuPinBuffer.length?' filled':'');
+  }
+}
+function nuPinPress(digit){ if(nuPinBuffer.length>=4)return; nuPinBuffer+=digit; updateNuPinDots(); }
+function nuPinDel(){ nuPinBuffer=nuPinBuffer.slice(0,-1); updateNuPinDots(); }
+
+function guardarNuevoUsuario(){
+  const nombre  = document.getElementById('nu-nombre').value.trim();
+  const usuario = document.getElementById('nu-usuario').value.trim().toLowerCase().replace(/\s+/g,'');
+  const cargo   = document.getElementById('nu-cargo').value.trim();
+  if(!nombre||!usuario){ showToast('Nombre y usuario son obligatorios'); return; }
+  if(nuPinBuffer.length!==4){ showToast('Ingresa un PIN de 4 dígitos'); return; }
+  if(usuarios.find(u=>u.usuario===usuario)){ showToast('Ese usuario ya existe'); return; }
+  usuarios.push({nombre, usuario, pin:nuPinBuffer, cargo});
+  showToast('✓ Usuario "'+nombre+'" creado');
+  nuPinBuffer='';
+  goBack();
+  renderUserMgmt();
+  saveToLocalStorage();
+}
+
+// ── Attach login button listeners (mobile safe) ──
+window.addEventListener('load',()=>{
+  const btnAdmin = document.getElementById('btn-login-admin');
+  const btnOp    = document.getElementById('btn-login-operario');
+  if(btnAdmin){ btnAdmin.addEventListener('click',()=>showLoginPanel('admin')); btnAdmin.addEventListener('touchend',(e)=>{e.preventDefault();showLoginPanel('admin');},{passive:false}); }
+  if(btnOp){ btnOp.addEventListener('click',()=>showLoginPanel('operario')); btnOp.addEventListener('touchend',(e)=>{e.preventDefault();showLoginPanel('operario');},{passive:false}); }
+  ['admin-user-input','admin-pass-input'].forEach(id=>{ const el=document.getElementById(id); if(el)el.addEventListener('keydown',(e)=>{if(e.key==='Enter')doLoginAdmin();}); });
+  // Botón confirmar login admin mobile
+  const btnConfirm = document.getElementById('btn-confirm-login-admin');
+  if(btnConfirm){
+    btnConfirm.addEventListener('click', doLoginAdmin);
+    btnConfirm.addEventListener('touchend',(e)=>{e.preventDefault();doLoginAdmin();},{passive:false});
+  }
+});
+
+// ══════ DATA ══════
+let herramientas=[
+  {id:1,hv:"HV-001",nombre:"Sierra Caladora",tipo:"Corte",marca:"Makita",ref:"4327",serie:"149008",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2025-10-31",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:"2026-04-30"},rev2:{fecha:"2026-04-30",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:2,hv:"HV-002",nombre:"Multímetro digital",tipo:"Medida",marca:"Fluke",ref:"Fluke 117",serie:"30810947WS",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-18",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-18"},rev2:{fecha:"2026-08-18",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:3,hv:"HV-003",nombre:"Pinza amperimétrica digital",tipo:"Medida",marca:"UNI-T",ref:"UT202A",serie:"MQ-KM-03",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-13",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-13"},rev2:{fecha:"2026-08-13",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:4,hv:"HV-004",nombre:"Pinza Amperimetrica",tipo:"Medida",marca:"Truper",ref:"Mut 202",serie:"MQ-KM-04",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2025-10-31",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:"2026-04-30"},rev2:{fecha:"2026-04-30",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:5,hv:"HV-005",nombre:"Pinza Amperimetrica Daniela",tipo:"Medida",marca:"Truper",ref:"Mut 202",serie:"MQ-KM-05",estado:"disponible",ubicacion:"Bogotá -  Ingeniero",responsable:"AUX",baja:null,rev1:{fecha:"2025-10-31",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:"2026-04-30"},rev2:{fecha:"2026-04-30",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:6,hv:"HV-006",nombre:"Pinza Amperimetrica",tipo:"Medida",marca:"Fluke",ref:"Fluke 323",serie:"34280878WS",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2025-10-31",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:"2026-04-30"},rev2:{fecha:"2026-04-30",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:7,hv:"HV-007",nombre:"Taladro Percutor",tipo:"Perforacion",marca:"DeWalt",ref:"D25133-B3",serie:"28142",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-12",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-12"},rev2:{fecha:"2026-08-12",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:8,hv:"HV-008",nombre:"Pinza Amperimétrica  Brayan",tipo:"Medida",marca:"UNI-T",ref:"UT213C",serie:"MQ-KM-08",estado:"disponible",ubicacion:"Bogotá - Técnico",responsable:"AUX",baja:null,rev1:{fecha:"2025-10-11",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-04-11"},rev2:{fecha:"2026-04-11",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:9,hv:"HV-009",nombre:"Taladro Percutor",tipo:"Perforacion",marca:"DeWalt",ref:"SDS 3",serie:"16743",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-03-12",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:"2026-09-12"},rev2:{fecha:"2026-09-12",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:10,hv:"HV-010",nombre:"Taladro de lamina 1/2",tipo:"Perforacion",marca:"DeWalt",ref:"DWD520",serie:"624455",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-13",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-13"},rev2:{fecha:"2026-08-13",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:11,hv:"HV-011",nombre:"Taladro Inalambrico  1/2 Inal 20v",tipo:"Perforacion",marca:"Stanley",ref:"SCH201C2K",serie:"N58798",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2025-10-31",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:"2026-04-30"},rev2:{fecha:"2026-04-30",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:12,hv:"HV-012",nombre:"Taladro Inalambrico   1/2 Inal 20v",tipo:"Perforacion",marca:"Stanley",ref:"SCH201C2K",serie:"90637340",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2025-10-31",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:"2026-04-30"},rev2:{fecha:"2026-04-30",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:13,hv:"HV-013",nombre:"Pulidora angular 4-1/2",tipo:"Corte",marca:"DeWalt",ref:"DWE4315-B3",serie:"217903",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-19",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-19"},rev2:{fecha:"2026-08-19",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:14,hv:"HV-014",nombre:"Pistola de Calor",tipo:"Otros",marca:"Bauker",ref:"8943403",serie:"MQ-KM-18",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-19",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-19"},rev2:{fecha:"2026-08-19",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:15,hv:"HV-015",nombre:"Sopladora",tipo:"Otros",marca:"Bauker",ref:"Bl600f",serie:"10165496",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-13",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-13"},rev2:{fecha:"2026-08-13",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:16,hv:"HV-016",nombre:"Pinza Patrón amperimetrica digital",tipo:"Medida",marca:"Kyoritsu",ref:"2002PA",serie:"VV8395202",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Dos Años",proxima:""},rev2:{fecha:"",estado:"",por:"",costo:0,proxima:""}},
+  {id:17,hv:"HV-017",nombre:"Ponchadora hidráulica",tipo:"Otros",marca:"EBCHQ",ref:"99315",serie:"MQ-KM-24",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2025-04-30",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Anual",proxima:"2026-04-30"},rev2:{fecha:"2026-04-30",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:18,hv:"HV-018",nombre:"Impresora Portátil Panduit",tipo:"Marcacion",marca:"Panduit",ref:"MP300",serie:"X7FU1Y0695H",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2025-10-31",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:"2026-04-30"},rev2:{fecha:"2026-04-30",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:19,hv:"HV-019",nombre:"Impresora Portátil Panduit",tipo:"Marcacion",marca:"Panduit",ref:"MP300",serie:"X7FU260094H",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-19",estado:"programado",por:"",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-19"},rev2:{fecha:"2026-08-19",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:20,hv:"HV-020",nombre:"Taladro Inalambrico",tipo:"Perforacion",marca:"DeWalt",ref:"DCD7781",serie:"240306",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-19",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-19"},rev2:{fecha:"2026-08-19",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:21,hv:"HV-021",nombre:"Pinza Amperimetrica",tipo:"Medida",marca:"UNIT-UT",ref:"UNIT UT 202+",serie:"C211797778",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2025-12-19",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-06-19"},rev2:{fecha:"2026-06-19",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:22,hv:"HV-022",nombre:"Pinza Amperimetrica Brayan",tipo:"Medida",marca:"UNIT-UT",ref:"UNIT UT 202+",serie:"C211797791",estado:"disponible",ubicacion:"Bogotá - Técnico",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-19",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-19"},rev2:{fecha:"2026-08-19",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:23,hv:"HV-023",nombre:"Pinza Amperimetrica Oscar",tipo:"Medida",marca:"UNIT-UT",ref:"UNIT UT 202+",serie:"C211797792",estado:"disponible",ubicacion:"Bogotá - Técnico",responsable:"AUX",baja:null,rev1:{fecha:"2025-12-19",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-06-19"},rev2:{fecha:"2026-06-19",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:24,hv:"HV-024",nombre:"Pulidora angular 4-1/2",tipo:"Corte",marca:"DeWalt",ref:"DWE4315-B3",serie:"21286",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-13",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-13"},rev2:{fecha:"2026-08-13",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:25,hv:"HV-025",nombre:"Sacabocados hidráulico",tipo:"Perforacion",marca:"Na",ref:"Na",serie:"MQ-KM-33",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2025-09-09",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-09-09"},rev2:{fecha:"2026-09-09",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:26,hv:"HV-026",nombre:"Taladro de lamina 1/2",tipo:"Perforacion",marca:"DeWalt",ref:"DW505C-B3",serie:"1222",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2025-10-31",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:"2026-04-30"},rev2:{fecha:"2026-04-30",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:27,hv:"HV-027",nombre:"Kit de herramienta 1",tipo:"Manual",marca:"Stanley",ref:"BRAYAN C",serie:"MQ-KM-35",estado:"disponible",ubicacion:"Asignada",responsable:"AUX",baja:null,rev1:{fecha:"",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:""},rev2:{fecha:"",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:28,hv:"HV-028",nombre:"Kit de herramienta 2",tipo:"Manual",marca:"Stanley",ref:"FABIAN",serie:"MQ-KM-36",estado:"disponible",ubicacion:"Asignada",responsable:"AUX",baja:null,rev1:{fecha:"",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:""},rev2:{fecha:"",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:29,hv:"HV-029",nombre:"Kit de herramienta 3",tipo:"Manual",marca:"Stanley",ref:"JIMMY R",serie:"MQ-KM-37",estado:"disponible",ubicacion:"Asignada",responsable:"AUX",baja:null,rev1:{fecha:"",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:""},rev2:{fecha:"",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:30,hv:"HV-030",nombre:"Kit de herramienta 4",tipo:"Manual",marca:"Stanley",ref:"OSCAR A",serie:"MQ-KM-38",estado:"disponible",ubicacion:"Asignada",responsable:"AUX",baja:null,rev1:{fecha:"",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:""},rev2:{fecha:"",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:31,hv:"HV-031",nombre:"Impresora Portátil Panduit",tipo:"Marcacion",marca:"Panduit",ref:"MP300",serie:"X7F340200H",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-13",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-13"},rev2:{fecha:"2026-08-13",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:32,hv:"HV-032",nombre:"Pistola de Calor",tipo:"Otros",marca:"Stanley",ref:"STXH2000-B3",serie:"MQ-KM-40",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-13",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-13"},rev2:{fecha:"2026-08-13",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:33,hv:"HV-033",nombre:"Taladro inalambrico",tipo:"Perforacion",marca:"DeWalt",ref:"DCD7781D2-B3",serie:"310926",estado:"disponible",ubicacion:"Bogotá - Oficina",responsable:"AUX",baja:null,rev1:{fecha:"2026-02-18",estado:"realizado",por:"KMT - Fabian G",costo:0,actividad:"Inspección GR-F-14  formato de mantenimiento",frecuencia:"Semestral",proxima:"2026-08-18"},rev2:{fecha:"2026-08-18",estado:"programado",por:"",costo:0,proxima:""}},
+  {id:34,hv:"HV-034",nombre:"Pinza Amperimetrica Jimmy",tipo:"Medida",marca:"UNIT-UT",ref:"UT202A",serie:"C211797793",estado:"disponible",ubicacion:"Bogotá - Técnico",responsable:"AUX",baja:null,rev1:{fecha:"2025-10-31",estado:"programado",por:"",costo:0,actividad:"",frecuencia:"Semestral",proxima:"2026-04-30"},rev2:{fecha:"2026-04-30",estado:"programado",por:"",costo:0,proxima:""}}
+];
+let movimientos=[
+  {tipo:'salida',fecha:'17/03/2026 08:30',nombre:'Luis García',id:'1085432198',herramientas:['HV-002 — Amoladora angular 4½"'],proyecto:'Torres Norte — Piso 8',notas:''},
+];
+let nextId=35,currentScreen='screen-login',screenStack=[];
+let qrScanContext=null,currentQRs={salida:[],ingreso:[],mtto:[],baja:[]};
+let editingId=null,scannerStream=null,scannerAnimFrame=null,qrGenHv='',pendingBajaHv=null;
+
+// ══════ FICHA URL ══════
+function buildFichaHTML(h){
+  const sc={disponible:'#2ec98e',prestada:'#f59e0b',mantenimiento:'#4f7fff',baja:'#ef4444'};
+  const c=sc[h.estado]||'#8b91a8';
+  const rb=(rev,t)=>{
+    if(!rev||!rev.fecha)return`<div class="no-rev">${t}: sin registro</div>`;
+    const days=rev.proxima?Math.round((new Date(rev.proxima+'T00:00:00')-new Date())/86400000):null;
+    const dc=days===null?'':days<0?'color:#ef4444':days<=15?'color:#f59e0b':'color:#2ec98e';
+    const dt=days===null?'':days<0?` (vencida hace ${Math.abs(days)}d)`:days===0?' (vence hoy)':(` (en ${days}d)`);
+    return`<div class="rc"><div class="rh"><span class="rt">${t}</span><span class="badge ${rev.estado}">${rev.estado||'—'}</span></div>
+      <div class="row"><span>Fecha</span><span>${rev.fecha}</span></div>
+      <div class="row"><span>Realizado por</span><span>${rev.por||'—'}</span></div>
+      <div class="row"><span>Actividad</span><span>${rev.actividad||'—'}</span></div>
+      <div class="row"><span>Frecuencia</span><span>${rev.frecuencia||'—'}</span></div>
+      <div class="row"><span>Costo</span><span>${rev.costo?'$'+Number(rev.costo).toLocaleString('es-CO'):'—'}</span></div>
+      ${rev.proxima?`<div class="row"><span>Próxima</span><span style="${dc}">${rev.proxima}${dt}</span></div>`:''}
+    </div>`;
+  };
+  const bajaBlock=h.baja?`<div class="baja-block"><div class="baja-title">🗑️ FUERA DE USO — Disposición final</div>
+    <div class="row"><span>Fecha de baja</span><span>${h.baja.fecha}</span></div>
+    <div class="row"><span>Motivo</span><span>${h.baja.motivo}</span></div>
+    <div class="row"><span>Destino final</span><span>${h.baja.destino}</span></div>
+    <div class="row"><span>Autorizado por</span><span>${h.baja.admin}</span></div>
+    ${h.baja.descripcion?`<div class="row"><span>Descripción</span><span>${h.baja.descripcion}</span></div>`:''}
+    ${h.baja.valorRecuperacion?`<div class="row"><span>Valor recuperación</span><span>$${Number(h.baja.valorRecuperacion).toLocaleString('es-CO')}</span></div>`:''}
+  </div>`:'';
+  return`<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ficha ${h.hv}</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0f1117;color:#f0f2f8;padding-bottom:40px}.header{background:#1e2333;border-bottom:1px solid rgba(255,255,255,0.08);padding:18px 18px 14px}.ht{display:flex;align-items:center;gap:10px;margin-bottom:8px}.hv{font-family:'SF Mono',monospace;font-size:11px;background:#0f1117;color:#4f7fff;padding:3px 9px;border-radius:6px;border:1px solid rgba(79,127,255,0.3)}.tn{font-size:20px;font-weight:700;letter-spacing:-.3px}.ts{font-size:13px;color:#8b91a8;margin-top:3px}.sr{display:flex;align-items:center;gap:8px;margin-top:10px}.sd{width:8px;height:8px;border-radius:50%;background:${c}}.sl{font-size:13px;font-weight:600;color:${c}}.rp{font-size:12px;color:#8b91a8;margin-left:auto}.sec{padding:16px 18px 0}.st{font-size:10px;font-weight:700;color:#5a6075;text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:6px}.row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);font-size:13px;gap:10px}.row:last-child{border-bottom:none}.row span:first-child{color:#8b91a8;flex-shrink:0}.row span:last-child{font-weight:500;text-align:right}.rc{background:#1e2333;border-radius:10px;padding:12px;margin-bottom:10px;border:1px solid rgba(255,255,255,0.07)}.rh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.rt{font-size:13px;font-weight:700}.badge{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:600}.badge.aprobado{background:rgba(46,201,142,.15);color:#2ec98e}.badge.condicional{background:rgba(245,158,11,.15);color:#f59e0b}.badge.rechazado{background:rgba(239,68,68,.15);color:#ef4444}.no-rev{text-align:center;padding:16px;color:#5a6075;font-size:13px;background:#1e2333;border-radius:10px;margin-bottom:10px}.baja-block{background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.3);border-radius:10px;padding:14px;margin-top:16px}.baja-title{font-size:13px;font-weight:700;color:#ef4444;margin-bottom:10px}.footer{text-align:center;padding:24px 18px 10px;font-size:11px;color:#5a6075}
+/* ── GESTIÓN USUARIOS ── */
+.user-mgmt-list{display:flex;flex-direction:column;gap:10px;padding:0 18px 20px;}
+.user-item{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;align-items:center;justify-content:space-between;}
+.user-item-info .ui-name{font-size:14px;font-weight:600;}
+.user-item-info .ui-user{font-family:'DM Mono',monospace;font-size:11px;color:var(--accent);margin-top:2px;}
+.user-item-info .ui-cargo{font-size:11px;color:var(--text2);margin-top:1px;}
+.delete-user-btn{width:32px;height:32px;border-radius:var(--radius-sm);background:var(--red-bg);border:1px solid rgba(239,68,68,0.3);color:var(--red);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.no-users{text-align:center;padding:32px 18px;color:var(--text3);font-size:13px;}
+/* ── PIN PAD ── */
+.pin-wrap{display:flex;flex-direction:column;align-items:center;gap:20px;padding:24px 18px;}
+.pin-dots{display:flex;gap:14px;margin:8px 0;}
+.pin-dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--border2);background:transparent;transition:all 0.15s;}
+.pin-dot.filled{background:var(--accent);border-color:var(--accent);}
+.pin-dot.error{background:var(--red);border-color:var(--red);}
+.pin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:280px;}
+.pin-key{height:64px;border-radius:var(--radius);background:var(--card);border:1px solid var(--border2);color:var(--text);font-size:22px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.1s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.pin-key:active{background:var(--accent);color:#fff;transform:scale(0.95);}
+.pin-key.del{font-size:16px;color:var(--text2);}
+.pin-key.empty{background:transparent;border-color:transparent;pointer-events:none;}
+.login-name-section{width:100%;max-width:340px;}
+.login-name-section .field{margin-bottom:10px;}
+.login-name-section input{width:100%;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);color:var(--text);font-family:'DM Sans',sans-serif;font-size:15px;padding:13px 14px;outline:none;-webkit-appearance:none;appearance:none;}
+.login-name-section input:focus{border-color:var(--accent);}
+</style>
+</head><body>
+<div class="header"><div class="ht"><span class="hv">${h.hv}</span></div><div class="tn">${h.nombre}</div><div class="ts">${h.marca||''}${h.ref?' · '+h.ref:''}${h.serie?' · S/N: '+h.serie:''}</div>
+<div class="sr"><div class="sd"></div><span class="sl">${h.estado==='baja'?'Fuera de uso':h.estado}</span>${h.responsable?`<span class="rp">👤 ${h.responsable}</span>`:''}</div></div>
+<div class="sec"><div class="st">Identificación</div>
+<div class="row"><span>Código HV</span><span style="font-family:monospace;color:#4f7fff">${h.hv}</span></div>
+<div class="row"><span>Tipo</span><span>${h.tipo||'—'}</span></div>
+<div class="row"><span>Marca</span><span>${h.marca||'—'}</span></div>
+<div class="row"><span>Referencia</span><span>${h.ref||'—'}</span></div>
+<div class="row"><span>Serie</span><span style="font-family:monospace">${h.serie||'—'}</span></div>
+<div class="row"><span>Ubicación</span><span>${h.ubicacion||'—'}</span></div></div>
+<div class="sec" style="margin-top:14px"><div class="st">Mantenimientos</div>${rb(h.rev1,'Primera revisión')}${rb(h.rev2,'Segunda revisión')}</div>
+${h.baja?`<div class="sec" style="margin-top:14px">${bajaBlock}</div>`:''}
+<div class="footer">Ficha generada — Control de Herramientas · ${new Date().toLocaleDateString('es-CO')}</div>
+</body></html>`;
+}
+
+function buildFichaURL(h){return 'data:text/html;charset=utf-8,'+encodeURIComponent(buildFichaHTML(h));}
+
+// ══════ QR GENERATOR ══════
+let qrGenTimeout=null;
+function liveQRPreview(){
+  clearTimeout(qrGenTimeout);
+  qrGenTimeout=setTimeout(()=>{
+    const hv=document.getElementById('ag-hv').value.trim().toUpperCase();
+    const nombre=document.getElementById('ag-nombre').value.trim();
+    if(hv.length>=3){
+      const snap={id:0,hv,nombre,tipo:document.getElementById('ag-tipo').value,marca:document.getElementById('ag-marca').value.trim(),ref:'',serie:'',estado:document.getElementById('ag-estado').value,ubicacion:'',responsable:'',baja:null,rev1:{fecha:'',estado:'',por:'',costo:0,actividad:'',frecuencia:'',proxima:''},rev2:{fecha:'',estado:'',por:'',costo:0,proxima:''}};
+      generateQRForTool(snap,'qr-canvas');
+      document.getElementById('qr-gen-section').style.display='block';
+      document.getElementById('qr-gen-label').textContent=hv;
+      document.getElementById('qr-gen-sublabel').textContent=nombre;
+      qrGenHv=hv;
+    } else document.getElementById('qr-gen-section').style.display='none';
+  },400);
+}
+
+function generateQRForTool(h,canvasId){
+  const c=document.getElementById(canvasId);
+  if(!c) return;
+  c.width=220; c.height=220;
+  const ctx=c.getContext('2d');
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(0,0,220,220);
+  try{
+    var qr=qrcode(0,'M');
+    qr.addData(h.hv);
+    qr.make();
+    var mod=qr.getModuleCount();
+    var cell=Math.floor(200/mod);
+    var offset=Math.floor((220-cell*mod)/2);
+    ctx.fillStyle='#000000';
+    for(var r=0;r<mod;r++){
+      for(var cc=0;cc<mod;cc++){
+        if(qr.isDark(r,cc)) ctx.fillRect(offset+cc*cell,offset+r*cell,cell,cell);
+      }
+    }
+  }catch(e){console.warn('QR error:',e);}
+}
+
+function exportQRCanvas(canvasId, filename){
+  const c=document.getElementById(canvasId);
+  if(!c){showToast('QR no disponible aún');return;}
+  // Create export canvas with white bg + padding for print quality
+  const pad=16;
+  const exp=document.createElement('canvas');
+  exp.width=c.width+pad*2; exp.height=c.height+pad*2;
+  const ctx=exp.getContext('2d');
+  ctx.fillStyle='#ffffff';
+  ctx.fillRect(0,0,exp.width,exp.height);
+  ctx.drawImage(c,pad,pad);
+  const l=document.createElement('a');
+  l.download=filename+'.png';
+  l.href=exp.toDataURL('image/png');
+  l.click();
+  showToast('✓ QR descargado');
+}
+function downloadQR(){exportQRCanvas('qr-canvas','QR_'+qrGenHv);}
+function downloadDetailQR(hv){exportQRCanvas('detail-qr-canvas','QR_'+hv);}
+
+
+// ══════ GOOGLE SHEETS SYNC ══════
+// 👇 Pega aquí la URL de tu Apps Script después de publicarlo
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwIbmiKCOhPUMr-GHCDdn2Nx4DOLUXev7N03nlWYvSML-_QULAZ-u4R5CQXAJttz-Nmbw/exec';
+
+let syncStatus = 'local'; // 'local' | 'syncing' | 'synced' | 'error'
+
+function showSyncBadge(status, msg){
+  const b = document.getElementById('sync-badge');
+  if(!b) return;
+  const cfg = {
+    local:   {bg:'var(--bg3)',     color:'var(--text3)',  icon:'💾', txt:'Local'},
+    syncing: {bg:'var(--blue-bg)', color:'var(--accent)', icon:'🔄', txt:'Sincronizando...'},
+    synced:  {bg:'var(--green-bg)',color:'var(--green)',  icon:'☁️', txt:'Guardado en Drive'},
+    error:   {bg:'var(--red-bg)',  color:'var(--red)',    icon:'⚠️', txt: msg||'Sin conexión'}
+  };
+  const c = cfg[status]||cfg.local;
+  b.style.background = c.bg;
+  b.style.color = c.color;
+  b.innerHTML = `${c.icon} ${c.txt}`;
+  syncStatus = status;
+}
+
+async function syncToDrive(){
+  if(!APPS_SCRIPT_URL){ showSyncBadge('local'); return; }
+  showSyncBadge('syncing');
+  try {
+    // Usar URL con parámetros GET para evitar CORS en POST
+    const params = new URLSearchParams({
+      action: 'syncAll',
+      data: JSON.stringify({
+        herramientas: herramientas,
+        movimientos:  movimientos,
+        usuarios:     usuarios.map(u=>({nombre:u.nombre,usuario:u.usuario,pin:u.pin,cargo:u.cargo}))
+      })
+    });
+    const res = await fetch(APPS_SCRIPT_URL + '?' + params.toString(), {
+      method: 'GET',
+      redirect: 'follow'
+    });
+    const text = await res.text();
+    try {
+      const data = JSON.parse(text);
+      if(data.ok){ showSyncBadge('synced'); }
+      else { showSyncBadge('error', data.error||'Error Drive'); }
+    } catch(e){
+      // Apps Script respondió pero no es JSON limpio — igual guardó
+      showSyncBadge('synced');
+    }
+  } catch(e){
+    showSyncBadge('local');
+    console.warn('Sin conexión (datos guardados localmente):', e);
+  }
+}
+
+async function loadFromDrive(){
+  if(!APPS_SCRIPT_URL){ showSyncBadge('local'); return; }
+  showSyncBadge('syncing');
+  try {
+    const res = await fetch(APPS_SCRIPT_URL + '?action=getAll', {
+      method: 'GET',
+      redirect: 'follow'
+    });
+    const text = await res.text();
+    let data;
+    try { data = JSON.parse(text); } catch(e){ showSyncBadge('error','Respuesta inválida'); return; }
+    if(data.ok){
+      if(data.herramientas && data.herramientas.length > 0){
+        herramientas = data.herramientas.map((h,i)=>{
+          // Detectar si viene en formato viejo (EQUIPOS, UBICACIÓN ACTUAL) o nuevo (nombre, ubicacion)
+          const esFormatoViejo = h['EQUIPOS'] !== undefined;
+          if(esFormatoViejo){
+            const fmtFecha = v => {
+              if(!v) return '';
+              try { return new Date(v).toISOString().split('T')[0]; } catch(_){ return ''; }
+            };
+            return {
+              id: h.id || i+1,
+              hv: h.HV || ('HV-'+String(i+1).padStart(3,'0')),
+              nombre: (h['EQUIPOS']||'').trim(),
+              tipo: (h['TIPO']||'').trim(),
+              marca: (h['MARCA']||'').trim(),
+              ref: String(h['REFERENCIA']||'').trim(),
+              serie: String(h['SERIE']||'').trim(),
+              estado: (h['ESTADO']||'').toLowerCase()==='activo'?'disponible':(h['ESTADO']||'disponible').toLowerCase(),
+              ubicacion: (h['UBICACIÓN ACTUAL']||'').trim(),
+              responsable: (h['RESPONSABLE']||'').trim(),
+              baja: null,
+              rev1: {
+                fecha: fmtFecha(h['PRIMERA REVISION']),
+                estado: (h['ESTADO PRIMERA REVISION']||'programado').toLowerCase(),
+                por: (h['REALIZADO POR 1 MTTO']||'').toString().trim(),
+                costo: 0,
+                actividad: (h['ACTIVIDAD']||'').trim(),
+                frecuencia: (h['FRECUENCIA']||'').trim(),
+                proxima: fmtFecha(h['SEGUNDA REVISION'])
+              },
+              rev2: {
+                fecha: fmtFecha(h['SEGUNDA REVISION']),
+                estado: (h['ESTADO SEGUNDA REVISION']||'programado').toLowerCase(),
+                por: (h['REALIZADO POR 2 MTTO']||'').toString().trim(),
+                costo: 0,
+                proxima: ''
+              }
+            };
+          } else {
+            return {
+              ...h,
+              id: h.id||i+1,
+              baja: h.baja||null,
+              rev1: h.rev1||{fecha:'',estado:'',por:'',costo:0,actividad:'',frecuencia:'',proxima:''},
+              rev2: h.rev2||{fecha:'',estado:'',por:'',costo:0,proxima:''}
+            };
+          }
+        });
+        movimientos = data.movimientos || [];
+        nextId = Math.max(...herramientas.map(h=>h.id||0), nextId) + 1;
+      }
+      if(data.usuarios && data.usuarios.length > 0) usuarios = data.usuarios;
+      saveToLocalStorage();
+      updateStats(); renderHomeAlerts();
+      showSyncBadge('synced');
+      showToast('☁️ Datos cargados desde Drive');
+      setTimeout(syncToDrive, 1000); // Guardar en formato nuevo
+    } else {
+      showSyncBadge('local');
+    }
+  } catch(e){
+    showSyncBadge('error','Sin conexión');
+    console.warn('Load error:', e);
+  }
+}
+
+// Auto-sync after every action that modifies data
+function autoSync(){ saveToLocalStorage(); if(APPS_SCRIPT_URL){ syncToDrive().catch(()=>{}); } }
+
+async function forzarSync(){
+  showToast('⬆ Subiendo datos a Drive...');
+  await syncToDrive();
+}
+
+function saveToLocalStorage(){
+  try{
+    // Herramientas se guardan en Drive, no en localStorage
+    localStorage.setItem('ctrl_movimientos', JSON.stringify(movimientos));
+    localStorage.setItem('ctrl_usuarios',    JSON.stringify(usuarios));
+    localStorage.setItem('ctrl_nextId',      String(nextId));
+  }catch(e){ console.warn('localStorage error:', e); }
+}
+
+function loadFromLocalStorage(){
+  // Limpiar siempre herramientas del localStorage — siempre vienen del código o Drive
+  try{ localStorage.removeItem('ctrl_herramientas'); }catch(_){}
+  try{
+    // Solo cargar movimientos y usuarios del localStorage
+    const m=localStorage.getItem('ctrl_movimientos');
+    const u=localStorage.getItem('ctrl_usuarios');
+    const n=localStorage.getItem('ctrl_nextId');
+    if(m){ const p=JSON.parse(m); if(p && Array.isArray(p)) movimientos=p; }
+    if(u){ const p=JSON.parse(u); if(p && Array.isArray(p) && p.length>0 && p[0].usuario) usuarios=p; }
+    if(n){ const p=parseInt(n); if(!isNaN(p)&&p>nextId) nextId=p; }
+  }catch(e){
+    console.warn('loadFromLocalStorage error:', e);
+  }
+}
+
+// ══════ CLOCK ══════
+function updateClocks(){
+  const now=new Date();
+  const t=now.toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
+  document.querySelectorAll('[id^="clock-"]').forEach(el=>el.textContent=t);
+  const d=now.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const hd=document.getElementById('home-date');if(hd)hd.textContent=d.charAt(0).toUpperCase()+d.slice(1);
+  const hr=now.getHours();
+  const greet=hr<12?'Buenos días':hr<18?'Buenas tardes':'Buenas noches';
+  const hg=document.getElementById('home-greeting');if(hg&&currentUser)hg.textContent=`${greet}, ${currentUser.nombre.split(' ')[0]}`;
+  ['sal-fecha','ing-fecha','mt-fecha','baja-timestamp'].forEach(id=>{const el=document.getElementById(id);if(el&&el.textContent==='—')el.textContent=now.toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit'});});
+}
+setInterval(updateClocks,1000);updateClocks();
+
+// ══════ ALERTS ══════
+function getDaysUntil(ds){if(!ds)return null;const d=new Date(ds+'T00:00:00'),n=new Date();n.setHours(0,0,0,0);return Math.round((d-n)/86400000);}
+function getAlerts(){
+  const a=[];
+  herramientas.filter(h=>h.estado!=='baja').forEach(h=>{
+    [h.rev1,h.rev2].forEach((rev,i)=>{
+      if(!rev||!rev.proxima)return;
+      const days=getDaysUntil(rev.proxima);if(days===null)return;
+      const rn=(i===0?'1ª':'2ª')+' revisión';
+      if(days<0)a.push({nivel:'crit',hv:h.hv,nombre:h.nombre,msg:`${rn} vencida hace ${Math.abs(days)}d`,proxima:rev.proxima});
+      else if(days<=15)a.push({nivel:'warn',hv:h.hv,nombre:h.nombre,msg:`${rn} vence en ${days}d`,proxima:rev.proxima});
+    });
+  });
+  return a;
+}
+function renderHomeAlerts(){
+  const al=getAlerts();const cont=document.getElementById('home-alerts');
+  if(!al.length){cont.innerHTML='';return;}
+  const c=al.filter(a=>a.nivel==='crit').length,w=al.filter(a=>a.nivel==='warn').length;
+  let h='';
+  if(c>0)h+=`<div class="alert-banner crit" onclick="openAlertModal()"><span class="ab-icon">🚨</span><div class="ab-text"><div class="ab-title">${c} mantenimiento${c>1?'s':''} vencido${c>1?'s':''}</div>Requiere atención inmediata.</div></div>`;
+  if(w>0)h+=`<div class="alert-banner warn" onclick="openAlertModal()"><span class="ab-icon">⚠️</span><div class="ab-text"><div class="ab-title">${w} próximo${w>1?'s':''} a vencer</div>Revisar en los próximos 15 días.</div></div>`;
+  cont.innerHTML=h;
+}
+function openAlertModal(){
+  const al=getAlerts();
+  document.getElementById('alert-modal-sub').textContent=`${al.length} herramienta${al.length!==1?'s requieren':'requiere'} atención`;
+  document.getElementById('alert-modal-list').innerHTML=al.map(a=>`<div class="alert-item ${a.nivel==='crit'?'crit':''}"><div class="ai-hv">${a.hv}</div><div class="ai-name">${a.nombre}</div><div class="ai-info">${a.msg} — ${a.proxima}</div></div>`).join('');
+  document.getElementById('alert-modal-bg').classList.add('open');
+}
+function closeAlertModal(){document.getElementById('alert-modal-bg').classList.remove('open');}
+
+// ══════ NAV ══════
+function goToHome(){
+  if(currentScreen!=='screen-login') document.getElementById(currentScreen).classList.remove('active');
+  else document.getElementById('screen-login').classList.remove('active');
+  screenStack=[];
+  currentScreen='screen-home';
+  document.getElementById('screen-home').classList.add('active');
+  updateStats();renderHomeAlerts();updateClocks();
+  // Guardar estado actual en localStorage al entrar al home
+  saveToLocalStorage();
+}
+function goTo(id){
+  screenStack.push(currentScreen);
+  document.getElementById(currentScreen).classList.remove('active');
+  document.getElementById(id).classList.add('active');
+  currentScreen=id;
+  if(id==='screen-inventario')renderInv();
+  if(id==='screen-historial')renderHist();
+  if(id==='screen-salida')resetSalida();
+  if(id==='screen-ingreso')resetIngreso();
+  if(id==='screen-mtto'){
+    document.getElementById('mt-fecha').textContent='—';updateClocks();
+    if(currentUser){const nmEl=document.getElementById('mt-nombre');if(nmEl)nmEl.value=currentUser.nombre||'';}
+  }
+  if(id==='screen-baja')resetBaja();
+  if(id==='screen-usuarios')renderUserMgmt();
+  if(id==='screen-home'){updateStats();renderHomeAlerts();}
+  window.scrollTo(0,0);
+}
+function goBack(){
+  if(!screenStack.length)return;
+  closeScanner();
+  document.getElementById(currentScreen).classList.remove('active');
+  const prev=screenStack.pop();
+  document.getElementById(prev).classList.add('active');
+  currentScreen=prev;
+  if(currentScreen==='screen-inventario')renderInv();
+  if(currentScreen==='screen-home'){updateStats();renderHomeAlerts();}
+  window.scrollTo(0,0);
+}
+function updateStats(){
+  document.getElementById('s-total').textContent=herramientas.filter(h=>h.estado!=='baja').length;
+  document.getElementById('s-disp').textContent=herramientas.filter(h=>h.estado==='disponible').length;
+  document.getElementById('s-pres').textContent=herramientas.filter(h=>h.estado==='prestada').length;
+  document.getElementById('s-baja').textContent=herramientas.filter(h=>h.estado==='baja').length;
+}
+
+// ══════ SCANNER ══════
+function openScanner(ctx){
+  qrScanContext=ctx;
+  document.getElementById('qr-scanner-wrap').classList.add('open');
+  document.getElementById('qr-scanner-status').textContent='Iniciando cámara...';
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false})
+    .then(stream=>{
+      scannerStream=stream;const video=document.getElementById('qr-video');
+      video.srcObject=stream;video.play();
+      video.onloadedmetadata=()=>{document.getElementById('qr-scanner-status').textContent='Apunta al código QR';startScanLoop();};
+    }).catch(()=>{document.getElementById('qr-scanner-status').textContent='Sin acceso a cámara — usa el campo manual';});
+}
+function startScanLoop(){
+  const video=document.getElementById('qr-video');const canvas=document.createElement('canvas');const ctx=canvas.getContext('2d');
+  function tick(){
+    if(video.readyState===video.HAVE_ENOUGH_DATA){
+      canvas.width=video.videoWidth;canvas.height=video.videoHeight;ctx.drawImage(video,0,0,canvas.width,canvas.height);
+      const imgData=ctx.getImageData(0,0,canvas.width,canvas.height);
+      const code=jsQR(imgData.data,imgData.width,imgData.height,{inversionAttempts:'dontInvert'});
+      if(code){
+        const val=code.data.trim();const hvu=val.toUpperCase();
+        let h=herramientas.find(x=>x.hv.toUpperCase()===hvu);
+        if(!h&&val.startsWith('data:')){const m=val.match(/Código HV<\/span><span[^>]*>([^<]+)<\/span>/);if(m)h=herramientas.find(x=>x.hv.toUpperCase()===m[1].toUpperCase());}
+        if(h){closeScanner();addQR(qrScanContext,h.hv,h.nombre);return;}
+        else document.getElementById('qr-scanner-status').textContent='QR no reconocido';
+      }
+    }
+    scannerAnimFrame=requestAnimationFrame(tick);
+  }
+  scannerAnimFrame=requestAnimationFrame(tick);
+}
+function closeScanner(){
+  document.getElementById('qr-scanner-wrap').classList.remove('open');
+  if(scannerStream){scannerStream.getTracks().forEach(t=>t.stop());scannerStream=null;}
+  if(scannerAnimFrame){cancelAnimationFrame(scannerAnimFrame);scannerAnimFrame=null;}
+}
+
+// ══════ QR LIST ══════
+function addManualQR(ctx){
+  const ids={salida:'qr-manual-sal',ingreso:'qr-manual-ing',mtto:'qr-manual-mt',baja:'qr-manual-baja'};
+  const el=document.getElementById(ids[ctx]);if(!el)return;
+  const val=el.value.trim().toUpperCase();if(!val)return;
+  const h=herramientas.find(x=>x.hv.toUpperCase()===val||x.nombre.toUpperCase().includes(val));
+  if(!h){showToast('HV no encontrado: '+val);return;}
+  addQR(ctx,h.hv,h.nombre);el.value='';
+}
+function addQR(ctx,hv,nombre){
+  const ids={salida:'qr-list-sal',ingreso:'qr-list-ing',mtto:'qr-list-mt',baja:'qr-list-baja'};
+  // For baja: only one tool at a time
+  if(ctx==='baja'){currentQRs.baja=[{hv,nombre}];renderQRList(ctx,ids[ctx]);showBajaPreview(hv);showToast('✓ '+nombre);return;}
+  if(currentQRs[ctx].find(q=>q.hv===hv)){showToast('Ya fue agregado');return;}
+  currentQRs[ctx].push({hv,nombre});renderQRList(ctx,ids[ctx]);showToast('✓ '+nombre);
+}
+function removeQR(ctx,hv){
+  const ids={salida:'qr-list-sal',ingreso:'qr-list-ing',mtto:'qr-list-mt',baja:'qr-list-baja'};
+  currentQRs[ctx]=currentQRs[ctx].filter(q=>q.hv!==hv);renderQRList(ctx,ids[ctx]);
+  if(ctx==='baja')document.getElementById('baja-tool-preview').style.display='none';
+}
+function renderQRList(ctx,listId){
+  const el=document.getElementById(listId);if(!el)return;
+  if(!currentQRs[ctx].length){el.innerHTML='';return;}
+  el.innerHTML=currentQRs[ctx].map(q=>`<div class="qr-item"><div><div class="qr-data">${q.hv}</div><div class="qr-name">${q.nombre}</div></div><button class="remove-qr" onclick="removeQR('${ctx}','${q.hv}')">✕</button></div>`).join('');
+}
+
+// ══════ SALIDA ══════
+function resetSalida(){
+  currentQRs.salida=[];
+  document.getElementById('sal-step1').style.display='';document.getElementById('sal-foot1').style.display='';
+  ['sal-step2','sal-foot2','sal-step3','sal-foot3'].forEach(id=>document.getElementById(id).style.display='none');
+  ['sd1','sd2','sd3'].forEach((id,i)=>{document.getElementById(id).className='step-dot'+(i===0?' active':'');});
+  document.getElementById('sal-fecha').textContent='—';updateClocks();
+  if(currentUser){
+    const nmEl=document.getElementById('sal-nombre');
+    const crEl=document.getElementById('sal-cargo');
+    if(nmEl) nmEl.value=currentUser.nombre||'';
+    if(crEl) crEl.value=currentUser.cargo||'';
+  }
+}
+function salStep(n){
+  if(n===2){
+    const nm=document.getElementById('sal-nombre').value.trim(),id=document.getElementById('sal-id').value.trim();
+    if(!nm||!id){showToast('Nombre e identificación requeridos');return;}
+    document.getElementById('sal-step1').style.display='none';document.getElementById('sal-foot1').style.display='none';
+    document.getElementById('sal-step2').style.display='';document.getElementById('sal-foot2').style.display='';
+    document.getElementById('sd1').className='step-dot done';document.getElementById('sd2').className='step-dot active';
+    renderQRList('salida','qr-list-sal');
+  } else if(n===3){
+    if(!currentQRs.salida.length){showToast('Escanea al menos una herramienta');return;}
+    document.getElementById('sal-step2').style.display='none';document.getElementById('sal-foot2').style.display='none';
+    document.getElementById('sal-step3').style.display='';document.getElementById('sal-foot3').style.display='';
+    document.getElementById('sd2').className='step-dot done';document.getElementById('sd3').className='step-dot active';
+    const now=new Date().toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    document.getElementById('sal-resumen').innerHTML=`<b>Responsable:</b> ${document.getElementById('sal-nombre').value}<br><b>CC/ID:</b> ${document.getElementById('sal-id').value}<br><b>Fecha/hora:</b> ${now}<br><b>Herramientas (${currentQRs.salida.length}):</b>${currentQRs.salida.map(q=>'<br>• '+q.hv+' — '+q.nombre).join('')}`;
+  }
+}
+function confirmarSalida(){
+  const proyecto=document.getElementById('sal-proyecto').value.trim();
+  if(!proyecto){showToast('Indica el proyecto de destino');return;}
+  const now=new Date().toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  currentQRs.salida.forEach(q=>{const h=herramientas.find(x=>x.hv===q.hv);if(h){h.estado='prestada';h.responsable=document.getElementById('sal-nombre').value;h.ubicacion=proyecto;}});
+  movimientos.push({tipo:'salida',fecha:now,nombre:document.getElementById('sal-nombre').value,id:document.getElementById('sal-id').value,herramientas:currentQRs.salida.map(q=>q.hv+' — '+q.nombre),proyecto,notas:document.getElementById('sal-notas').value});
+  showToast('✓ Salida registrada');autoSync();setTimeout(()=>goBack(),1000);
+}
+
+// ══════ INGRESO ══════
+function resetIngreso(){
+  currentQRs.ingreso=[];
+  document.getElementById('ing-fecha').textContent='—';updateClocks();
+  if(currentUser){
+    const nmEl=document.getElementById('ing-nombre');
+    const crEl=document.getElementById('ing-cargo');
+    if(nmEl) nmEl.value=currentUser.nombre||'';
+    if(crEl) crEl.value=currentUser.cargo||'';
+  }
+}
+function confirmarIngreso(){
+  const nm=document.getElementById('ing-nombre').value.trim(),id=document.getElementById('ing-id').value.trim();
+  if(!nm||!id){showToast('Nombre e identificación requeridos');return;}
+  if(!currentQRs.ingreso.length){showToast('Escanea al menos una herramienta');return;}
+  const now=new Date().toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  currentQRs.ingreso.forEach(q=>{const h=herramientas.find(x=>x.hv===q.hv);if(h){h.estado=document.getElementById('ing-estado').value==='mantenimiento'?'mantenimiento':'disponible';h.responsable='';h.ubicacion='Bodega';}});
+  movimientos.push({tipo:'ingreso',fecha:now,nombre:nm,id,herramientas:currentQRs.ingreso.map(q=>q.hv+' — '+q.nombre),proyecto:'',notas:document.getElementById('ing-notas').value,estado:document.getElementById('ing-estado').value});
+  showToast('✓ Ingreso registrado');autoSync();setTimeout(()=>goBack(),1000);
+}
+
+// ══════ MANTENIMIENTO ══════
+function confirmarMtto(){
+  const nm=document.getElementById('mt-nombre').value.trim();
+  if(!nm){showToast('Nombre del técnico requerido');return;}
+  if(!currentQRs.mtto.length){showToast('Selecciona una herramienta');return;}
+  const now=new Date().toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const rev=document.getElementById('mt-revision').value;
+  currentQRs.mtto.forEach(q=>{
+    const h=herramientas.find(x=>x.hv===q.hv);
+    if(h){const d={fecha:document.getElementById('mt-fecharev').value||now,estado:document.getElementById('mt-estadorev').value,por:nm,costo:parseInt(document.getElementById('mt-costo').value)||0,actividad:document.getElementById('mt-actividad').value,frecuencia:document.getElementById('mt-frecuencia').value,proxima:document.getElementById('mt-proxima').value||''};
+      if(rev==='1')h.rev1=d;else if(rev==='2')h.rev2=d;if(d.estado==='rechazado')h.estado='mantenimiento';}
+  });
+  movimientos.push({tipo:'mantenimiento',fecha:now,nombre:nm,id:document.getElementById('mt-id').value,herramientas:currentQRs.mtto.map(q=>q.hv+' — '+q.nombre),proyecto:'Mantenimiento Rev.'+rev,notas:document.getElementById('mt-desc').value});
+  showToast('✓ Mantenimiento guardado');autoSync();setTimeout(()=>goBack(),1000);
+}
+
+// ══════ DISPOSICIÓN FINAL ══════
+function resetBaja(){
+  currentQRs.baja=[];
+  document.getElementById('qr-list-baja').innerHTML='';
+  document.getElementById('baja-tool-preview').style.display='none';
+  document.getElementById('baja-fecha').value='';
+  document.getElementById('baja-motivo').value='';
+  document.getElementById('baja-descripcion').value='';
+  document.getElementById('baja-destino').value='';
+  document.getElementById('baja-valor').value='';
+  document.getElementById('baja-timestamp').textContent='—';
+  document.getElementById('baja-admin').textContent=currentUser?currentUser.nombre:'—';
+  updateClocks();
+}
+
+function showBajaPreview(hv){
+  const h=herramientas.find(x=>x.hv===hv);
+  const prev=document.getElementById('baja-tool-preview');
+  if(!h){prev.style.display='none';return;}
+  const sc={disponible:'var(--green)',prestada:'var(--amber)',mantenimiento:'var(--accent)',baja:'var(--red)'};
+  prev.style.display='block';
+  prev.innerHTML=`<div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius-sm);padding:13px;margin-bottom:14px;">
+    <div style="font-size:13px;font-weight:600;margin-bottom:6px;">${h.nombre}</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="chip chip-gray">${h.hv}</span>
+      <span class="chip chip-gray">${h.marca}</span>
+      <span class="chip ${h.estado==='disponible'?'chip-green':h.estado==='prestada'?'chip-amber':'chip-blue'}">${h.estado}</span>
+    </div>
+  </div>`;
+  pendingBajaHv=hv;
+}
+
+function confirmarBaja(){
+  if(!currentQRs.baja.length){showToast('Selecciona la herramienta a dar de baja');return;}
+  const motivo=document.getElementById('baja-motivo').value;
+  const destino=document.getElementById('baja-destino').value;
+  if(!motivo||!destino){showToast('Motivo y destino son obligatorios');return;}
+  const hv=currentQRs.baja[0].hv;
+  const h=herramientas.find(x=>x.hv===hv);
+  document.getElementById('confirm-modal-msg').innerHTML=`Se dará de baja la herramienta <strong>${h?h.nombre:hv}</strong>. Esta acción es permanente e irreversible.`;
+  document.getElementById('confirm-modal-bg').classList.add('open');
+}
+function closeConfirmModal(){document.getElementById('confirm-modal-bg').classList.remove('open');}
+function ejecutarBaja(){
+  closeConfirmModal();
+  const hv=currentQRs.baja[0].hv;
+  const h=herramientas.find(x=>x.hv===hv);if(!h)return;
+  const now=new Date().toLocaleString('es-CO',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const motivoMap={vida_util:'Fin de vida útil',dano_irreparable:'Daño irreparable',obsolescencia:'Obsolescencia tecnológica',accidente:'Accidente / siniestro',robo:'Robo o pérdida',venta:'Venta o donación',otro:'Otro'};
+  const destinoMap={chatarra:'Chatarrización',bodega_baja:'Bodega de baja',donacion:'Donación',venta:'Venta como chatarra',destruccion:'Destrucción controlada',devolucion:'Devolución a proveedor',otro:'Otro'};
+  h.estado='baja';h.responsable='';
+  h.baja={fecha:document.getElementById('baja-fecha').value||now,motivo:motivoMap[document.getElementById('baja-motivo').value]||document.getElementById('baja-motivo').value,descripcion:document.getElementById('baja-descripcion').value,destino:destinoMap[document.getElementById('baja-destino').value]||document.getElementById('baja-destino').value,valorRecuperacion:parseInt(document.getElementById('baja-valor').value)||0,admin:currentUser.nombre,timestamp:now};
+  movimientos.push({tipo:'baja',fecha:now,nombre:currentUser.nombre,id:'',herramientas:[hv+' — '+h.nombre],proyecto:'Disposición final',notas:`Motivo: ${h.baja.motivo} | Destino: ${h.baja.destino}`});
+  showToast('🗑️ '+h.nombre+' dada de baja');autoSync();
+  setTimeout(()=>goBack(),1200);
+}
+
+// ══════ INVENTARIO ══════
+function renderInv(filtro=''){
+  const el=document.getElementById('tool-list');
+  if(!el) return;
+  if(!herramientas||!herramientas.length){
+    el.innerHTML='<div class="no-mtto" style="padding:40px;text-align:center">No hay herramientas.<br>Presiona "⬆ Subir a Drive" o agrega una nueva.</div>';
+    return;
+  }
+  const list=herramientas.filter(h=>h.nombre.toLowerCase().includes((filtro||'').toLowerCase())||h.hv.toLowerCase().includes((filtro||'').toLowerCase())||h.tipo.toLowerCase().includes((filtro||'').toLowerCase()));
+  if(!list.length){el.innerHTML='<div class="no-mtto">No se encontraron herramientas</div>';return;}
+  const sc={disponible:'chip-green',prestada:'chip-amber',mantenimiento:'chip-blue',baja:'chip-red'};
+  el.innerHTML=list.map(h=>{
+    const al=getAlerts().filter(a=>a.hv===h.hv);
+    const hasCrit=al.some(a=>a.nivel==='crit'),hasWarn=al.some(a=>a.nivel==='warn');
+    const ab=hasCrit?'<span style="font-size:11px;color:var(--red);margin-left:6px">🚨</span>':hasWarn?'<span style="font-size:11px;color:var(--amber);margin-left:6px">⚠️</span>':'';
+    const isBaja=h.estado==='baja';
+    return `<div class="tool-card ${isBaja?'baja-card':hasCrit?'crit-card':hasWarn?'warn-card':''}" onclick="verDetalle(${h.id})">
+      <div class="tool-card-top"><div><div class="tool-card-title">${h.nombre}${ab}${isBaja?' 🗑️':''}</div><div class="tool-card-hv">${h.hv} · ${h.marca}</div></div><span class="chip ${sc[h.estado]||'chip-gray'}">${isBaja?'de baja':h.estado}</span></div>
+      <div class="tool-card-row"><span class="chip chip-gray">${h.tipo}</span><span class="chip chip-gray">${h.ref||'—'}</span>${h.responsable?`<span class="chip chip-amber">${h.responsable}</span>`:''}</div>
+    </div>`;}).join('');
+}
+function filterInv(v){renderInv(v);}
+
+function verDetalle(id){
+  const h=herramientas.find(x=>x.id===id);if(!h)return;
+  editingId=id;
+  const sc={disponible:'var(--green)',prestada:'var(--amber)',mantenimiento:'var(--accent)',baja:'var(--red)'};
+  const revHtml=(rev,title)=>{
+    if(!rev||!rev.fecha)return`<div class="no-mtto">${title}: sin registro</div>`;
+    const days=rev.proxima?getDaysUntil(rev.proxima):null;
+    let pHtml='';
+    if(days!==null){const col=days<0?'var(--red)':days<=15?'var(--amber)':'var(--green)';const txt=days<0?`Vencida hace ${Math.abs(days)}d`:days===0?'Vence hoy':`En ${days}d`;pHtml=`<div class="detail-row"><span class="detail-label">Próxima revisión</span><span class="detail-value" style="color:${col}">${rev.proxima} (${txt})</span></div>`;}
+    return `<div class="mtto-card"><div class="mtto-card-head"><span class="mtto-card-title">${title}</span><span class="chip ${rev.estado==='aprobado'?'chip-green':rev.estado==='condicional'?'chip-amber':'chip-red'}">${rev.estado||'—'}</span></div>
+      <div class="detail-row"><span class="detail-label">Fecha</span><span class="detail-value">${rev.fecha}</span></div>
+      <div class="detail-row"><span class="detail-label">Realizado por</span><span class="detail-value">${rev.por||'—'}</span></div>
+      <div class="detail-row"><span class="detail-label">Actividad</span><span class="detail-value">${rev.actividad||'—'}</span></div>
+      <div class="detail-row"><span class="detail-label">Frecuencia</span><span class="detail-value">${rev.frecuencia||'—'}</span></div>
+      <div class="detail-row"><span class="detail-label">Costo</span><span class="detail-value">${rev.costo?'$'+rev.costo.toLocaleString('es-CO'):'—'}</span></div>
+      ${pHtml}</div>`;
+  };
+  const bajaSection=h.baja?`<div class="detail-section">
+    <div class="detail-section-title">Disposición final</div>
+    <div class="baja-banner">
+      <div class="baja-banner-title">🗑️ Herramienta fuera de uso</div>
+      <div class="baja-banner-row"><b>Fecha de baja:</b> ${h.baja.fecha}</div>
+      <div class="baja-banner-row"><b>Motivo:</b> ${h.baja.motivo}</div>
+      <div class="baja-banner-row"><b>Destino:</b> ${h.baja.destino}</div>
+      <div class="baja-banner-row"><b>Autorizado por:</b> ${h.baja.admin}</div>
+      ${h.baja.descripcion?`<div class="baja-banner-row"><b>Descripción:</b> ${h.baja.descripcion}</div>`:''}
+      ${h.baja.valorRecuperacion?`<div class="baja-banner-row"><b>Valor recuperación:</b> $${h.baja.valorRecuperacion.toLocaleString('es-CO')}</div>`:''}
+    </div>
+  </div>`:'';
+  document.getElementById('detail-body').innerHTML=`
+    ${h.baja?`<div style="background:var(--red-bg);border-bottom:1px solid rgba(239,68,68,0.2);padding:10px 18px;font-size:12px;color:var(--red);font-weight:600;">🗑️ Esta herramienta está fuera de uso — disposición final registrada</div>`:''}
+    <div class="detail-section"><div class="detail-section-title">Identificación</div>
+      <div class="detail-row"><span class="detail-label">HV</span><span class="detail-value mono">${h.hv}</span></div>
+      <div class="detail-row"><span class="detail-label">Nombre</span><span class="detail-value">${h.nombre}</span></div>
+      <div class="detail-row"><span class="detail-label">Tipo</span><span class="detail-value">${h.tipo}</span></div>
+      <div class="detail-row"><span class="detail-label">Marca</span><span class="detail-value">${h.marca}</span></div>
+      <div class="detail-row"><span class="detail-label">Referencia</span><span class="detail-value">${h.ref||'—'}</span></div>
+      <div class="detail-row"><span class="detail-label">Serie</span><span class="detail-value mono">${h.serie||'—'}</span></div>
+    </div>
+    <div class="detail-section"><div class="detail-section-title">Estado</div>
+      <div class="detail-row"><span class="detail-label">Estado</span><span class="detail-value" style="color:${sc[h.estado]}">${h.estado==='baja'?'Fuera de uso':h.estado}</span></div>
+      <div class="detail-row"><span class="detail-label">Ubicación</span><span class="detail-value">${h.ubicacion||'—'}</span></div>
+      <div class="detail-row"><span class="detail-label">Responsable</span><span class="detail-value">${h.responsable||'—'}</span></div>
+    </div>
+    ${bajaSection}
+    <div class="detail-section"><div class="detail-section-title">Código QR — Ficha completa</div>
+      <div class="qr-generated"><canvas id="detail-qr-canvas"></canvas>
+        <div class="qr-label">${h.hv}</div><div class="qr-sublabel">${h.nombre}</div>
+        <div class="qr-hint-note">Escanea con cualquier celular para ver la ficha completa.</div>
+        <button class="qr-download-btn" onclick="downloadDetailQR('${h.hv}')">⬇ Descargar QR</button>
+      </div>
+    </div>
+    <div class="detail-section"><div class="detail-section-title">Mantenimientos</div>${revHtml(h.rev1,'Primera revisión')}${revHtml(h.rev2,'Segunda revisión')}</div>`;
+  goTo('screen-detalle');
+  setTimeout(()=>{const h2=herramientas.find(x=>x.id===id);if(h2)generateQRForTool(h2,'detail-qr-canvas');},350);
+}
+
+function prepNueva(){
+  requireAdmin(()=>{
+    editingId=null;
+    document.getElementById('ag-title').innerHTML='Nueva <span>Herramienta</span>';
+    ['ag-hv','ag-nombre','ag-marca','ag-ref','ag-serie','ag-ubicacion','ag-responsable','ag-rev1-fecha','ag-rev1-por','ag-rev1-costo','ag-rev1-act','ag-rev2-fecha','ag-rev2-por','ag-rev2-costo','ag-rev1-proxima','ag-rev2-proxima'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});
+    document.getElementById('qr-gen-section').style.display='none';
+    goTo('screen-agregar');
+  });
+}
+function editarActual(){
+  requireAdmin(()=>{
+    const h=herramientas.find(x=>x.id===editingId);if(!h)return;
+    if(h.estado==='baja'){showToast('No se puede editar una herramienta dada de baja');return;}
+    document.getElementById('ag-title').innerHTML='Editar <span>Herramienta</span>';
+    document.getElementById('ag-hv').value=h.hv;document.getElementById('ag-nombre').value=h.nombre;
+    document.getElementById('ag-tipo').value=h.tipo;document.getElementById('ag-marca').value=h.marca;
+    document.getElementById('ag-ref').value=h.ref||'';document.getElementById('ag-serie').value=h.serie||'';
+    document.getElementById('ag-estado').value=h.estado;document.getElementById('ag-ubicacion').value=h.ubicacion||'';
+    document.getElementById('ag-responsable').value=h.responsable||'';
+    if(h.rev1){document.getElementById('ag-rev1-fecha').value=h.rev1.fecha||'';document.getElementById('ag-rev1-estado').value=h.rev1.estado||'';document.getElementById('ag-rev1-por').value=h.rev1.por||'';document.getElementById('ag-rev1-costo').value=h.rev1.costo||'';document.getElementById('ag-rev1-act').value=h.rev1.actividad||'';document.getElementById('ag-rev1-freq').value=h.rev1.frecuencia||'';document.getElementById('ag-rev1-proxima').value=h.rev1.proxima||'';}
+    if(h.rev2){document.getElementById('ag-rev2-fecha').value=h.rev2.fecha||'';document.getElementById('ag-rev2-estado').value=h.rev2.estado||'';document.getElementById('ag-rev2-por').value=h.rev2.por||'';document.getElementById('ag-rev2-costo').value=h.rev2.costo||'';document.getElementById('ag-rev2-proxima').value=h.rev2.proxima||'';}
+    generateQRForTool(h,'qr-canvas');
+    document.getElementById('qr-gen-section').style.display='block';
+    document.getElementById('qr-gen-label').textContent=h.hv;
+    document.getElementById('qr-gen-sublabel').textContent=h.nombre;
+    qrGenHv=h.hv;
+    goTo('screen-agregar');
+  });
+}
+function guardarHerramienta(){
+  requireAdmin(()=>{
+    const hv=document.getElementById('ag-hv').value.trim().toUpperCase();
+    const nombre=document.getElementById('ag-nombre').value.trim();
+    if(!hv||!nombre){showToast('HV y nombre son requeridos');return;}
+    const datos={hv,nombre,tipo:document.getElementById('ag-tipo').value,marca:document.getElementById('ag-marca').value,ref:document.getElementById('ag-ref').value,serie:document.getElementById('ag-serie').value,estado:document.getElementById('ag-estado').value,ubicacion:document.getElementById('ag-ubicacion').value,responsable:document.getElementById('ag-responsable').value,baja:null,
+      rev1:{fecha:document.getElementById('ag-rev1-fecha').value,estado:document.getElementById('ag-rev1-estado').value,por:document.getElementById('ag-rev1-por').value,costo:parseInt(document.getElementById('ag-rev1-costo').value)||0,actividad:document.getElementById('ag-rev1-act').value,frecuencia:document.getElementById('ag-rev1-freq').value,proxima:document.getElementById('ag-rev1-proxima').value},
+      rev2:{fecha:document.getElementById('ag-rev2-fecha').value,estado:document.getElementById('ag-rev2-estado').value,por:document.getElementById('ag-rev2-por').value,costo:parseInt(document.getElementById('ag-rev2-costo').value)||0,proxima:document.getElementById('ag-rev2-proxima').value}};
+    if(editingId){const idx=herramientas.findIndex(x=>x.id===editingId);if(idx>-1){datos.id=editingId;datos.baja=herramientas[idx].baja;herramientas[idx]=datos;}showToast('Herramienta actualizada');autoSync();}
+    else{datos.id=nextId++;herramientas.push(datos);showToast('Herramienta guardada ✓');autoSync();}
+    editingId=null;goBack();
+  });
+}
+
+// ══════ HISTORIAL ══════
+function renderHist(){
+  const el=document.getElementById('hist-list');
+  if(!movimientos.length){el.innerHTML='<div class="no-mtto" style="padding:40px 0">Sin movimientos aún</div>';return;}
+  const icons={salida:'📤',ingreso:'📥',mantenimiento:'🔧',baja:'🗑️'};
+  const chips={salida:'chip-green',ingreso:'chip-amber',mantenimiento:'chip-blue',baja:'chip-red'};
+  el.innerHTML=[...movimientos].reverse().map(m=>`
+    <div class="hist-item" style="${m.tipo==='baja'?'border-color:rgba(239,68,68,0.3)':''}">
+      <div class="hist-item-top"><div style="display:flex;align-items:center;gap:8px"><span style="font-size:16px">${icons[m.tipo]||'📌'}</span><span class="chip ${chips[m.tipo]||'chip-gray'}">${m.tipo}</span></div><span class="hist-time">${m.fecha}</span></div>
+      <div style="font-size:13px;font-weight:600;margin-bottom:4px">${m.nombre}${m.id?' · '+m.id:''}</div>
+      <div style="font-size:12px;color:var(--text2);margin-top:4px">${m.herramientas.map(h=>`<span style="color:var(--text)">${h}</span>`).join(', ')}</div>
+      ${m.proyecto?`<div style="font-size:11px;color:var(--accent);margin-top:3px">→ ${m.proyecto}</div>`:''}
+      ${m.notas?`<div style="font-size:11px;color:var(--text3);margin-top:3px">${m.notas}</div>`:''}
+    </div>`).join('');
+}
+
+// ══════ TOAST ══════
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+// INIT
+loadFromLocalStorage();
+updateStats();
+</script>
+</body>
+</html>
